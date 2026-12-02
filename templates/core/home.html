@@ -1,269 +1,768 @@
 {% extends 'base.html' %}
 
-{% block title %}Home - Academia-Industry Collaboration Portal{% endblock %}
+{% block title %}SkillLink | Internships, Trending Jobs & Campus Placements{% endblock %}
 
 {% block content %}
-<!-- Modern SaaS Hero Section -->
-<section class="hero-wrapper py-5">
-    <div class="hero-glow-blob" style="top: -120px; left: -100px;"></div>
-    <div class="hero-glow-blob" style="bottom: -150px; right: -80px; background: radial-gradient(circle, rgba(14, 165, 233, 0.08) 0%, transparent 70%);"></div>
-
-    <div class="container py-lg-4 position-relative">
-        <div class="row align-items-center g-5">
-            <!-- Left Column: Value Proposition & Actions -->
+<!-- 1. HERO SECTION (Immediate Internship & Trending Jobs Clarity) -->
+<section class="hero-wrapper py-4 py-lg-5">
+    <div class="container py-lg-3">
+        <div class="row align-items-center g-4 g-lg-5">
+            <!-- Left Column: Clear Value Prop, Instant Job Search & Role CTAs -->
             <div class="col-lg-7 animate-fade-up">
                 <div class="hero-tag mb-3">
-                    <i class="bi bi-patch-check-fill text-primary"></i>
-                    <span>Industry 4.0 Skill Mapping & Placement Engine</span>
+                    <i class="bi bi-briefcase-fill" aria-hidden="true"></i>
+                    <span>Internships &bull; Trending Tech Jobs &bull; Campus Placements</span>
                 </div>
 
-                <h1 class="display-4 fw-extrabold text-dark tracking-tight mb-3">
-                    Bridging Academia & Corporate Industry for <span class="text-primary" style="background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Future-Ready Careers</span>
+                <h1 class="hero-title mb-3">
+                    Discover <span class="hero-highlight">Internships &amp; Trending Jobs</span> Matched to Your Skills
                 </h1>
 
-                <p class="lead text-secondary mb-4" style="font-size: 1.15rem; font-weight: 400; max-width: 620px;">
-                    An intelligent platform featuring diagnostic skill-gap radar analysis, verified internship postings, campus placement drives, and direct curriculum co-design between faculty and leading tech enterprises.
+                <p class="hero-description mb-4">
+                    Your launchpad connecting Academia talent with Industry hiring teams. Browse verified internships and full-time roles, check your skill match score, and apply in one click.
                 </p>
 
-                <!-- 1-Click Demo Logins Card -->
-                <div class="app-card-static p-3 mb-4 rounded-3 border bg-white shadow-sm" style="max-width: 620px;">
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="small fw-bold text-uppercase text-secondary tracking-wider d-flex align-items-center gap-1">
-                            <i class="bi bi-lightning-charge-fill text-warning"></i> Instant 1-Click Demo Logins
-                        </span>
-                        <span class="badge bg-light text-dark border small">Ready to Test</span>
+                <!-- Direct Job / Internship Search Bar -->
+                <form method="get" action="{% url 'opportunity_list' %}" class="app-card p-2 mb-3 bg-white" style="max-width: 620px;">
+                    <div class="row g-2 align-items-stretch">
+                        <div class="col-12 col-sm-6">
+                            <div class="input-group h-100">
+                                <span class="input-group-text bg-transparent border-0"><i class="bi bi-search text-primary"></i></span>
+                                <input type="text" name="q" class="form-control border-0 shadow-none" placeholder="Role, skill or company (e.g. Python)">
+                            </div>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <select name="type" class="form-select border-0 bg-light h-100">
+                                <option value="">All Roles</option>
+                                <option value="INTERNSHIP">Internships</option>
+                                <option value="PLACEMENT">Full-Time Jobs</option>
+                                <option value="RESEARCH_INTERN">Research</option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-sm-3">
+                            <button type="submit" class="btn btn-primary w-100 h-100 fw-semibold">
+                                Find Roles <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </div>
                     </div>
+                </form>
 
+                <!-- Quick Filter Shortcuts -->
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-4 small">
+                    <span class="text-muted fw-medium">Popular:</span>
+                    <a href="{% url 'opportunity_list' %}?type=INTERNSHIP" class="meta-chip-item text-decoration-none">
+                        <i class="bi bi-laptop text-primary"></i> Summer Internships
+                    </a>
+                    <a href="{% url 'opportunity_list' %}?type=PLACEMENT" class="meta-chip-item text-decoration-none">
+                        <i class="bi bi-fire text-warning-dark"></i> Trending Full-Time Jobs
+                    </a>
+                    <a href="{% url 'opportunity_list' %}?mode=REMOTE" class="meta-chip-item text-decoration-none">
+                        <i class="bi bi-wifi text-teal"></i> Remote Roles
+                    </a>
+                </div>
+
+                <!-- Primary Student & Company CTAs -->
+                <div class="d-flex flex-wrap gap-2 gap-sm-3 align-items-center mb-4">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'opportunity_list' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-search" aria-hidden="true"></i> Browse &amp; Apply Now
+                    </a>
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-grid-1x2" aria-hidden="true"></i> My Dashboard
+                    </a>
+                    {% else %}
+                    <a href="{% url 'opportunity_list' %}" class="btn btn-primary btn-lg">
+                        <i class="bi bi-search" aria-hidden="true"></i> Explore Internships &amp; Jobs
+                    </a>
+                    <a href="{% url 'register' %}?role=STUDENT" class="btn btn-teal btn-lg">
+                        <i class="bi bi-person-badge" aria-hidden="true"></i> Sign Up to Apply
+                    </a>
+                    <a href="{% url 'register' %}?role=RECRUITER" class="btn btn-outline-secondary btn-lg">
+                        Post a Job
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Compact 1-Click Demo Access -->
+                <div class="demo-access-strip">
+                    <div class="d-flex align-items-center justify-content-between mb-2">
+                        <span class="small fw-semibold text-secondary d-flex align-items-center gap-1" style="font-size: 0.75rem;">
+                            <i class="bi bi-lightning-charge-fill text-warning" aria-hidden="true"></i> Instant Demo Access
+                        </span>
+                        <span class="badge-subtle badge-subtle-neutral" style="font-size: 0.65rem;">Preview Any Role</span>
+                    </div>
                     <form method="post" action="{% url 'login' %}" class="row g-2">
                         {% csrf_token %}
-                        <div class="col-sm-4">
-                            <button type="submit" name="demo_user" value="student_rohan" class="btn btn-sm btn-outline-primary w-100 justify-content-center fw-semibold">
-                                <i class="bi bi-person-fill text-success"></i> Student
+                        <div class="col-4">
+                            <button type="submit" name="demo_user" value="student_rohan" class="btn btn-sm btn-secondary w-100">
+                                <i class="bi bi-person text-teal" aria-hidden="true"></i> Student
                             </button>
                         </div>
-                        <div class="col-sm-4">
-                            <button type="submit" name="demo_user" value="google_recruiter" class="btn btn-sm btn-outline-primary w-100 justify-content-center fw-semibold">
-                                <i class="bi bi-building text-primary"></i> Recruiter
+                        <div class="col-4">
+                            <button type="submit" name="demo_user" value="google_recruiter" class="btn btn-sm btn-secondary w-100">
+                                <i class="bi bi-building text-primary" aria-hidden="true"></i> Recruiter
                             </button>
                         </div>
-                        <div class="col-sm-4">
-                            <button type="submit" name="demo_user" value="prof_sharma" class="btn btn-sm btn-outline-primary w-100 justify-content-center fw-semibold">
-                                <i class="bi bi-mortarboard text-dark"></i> TPO Head
+                        <div class="col-4">
+                            <button type="submit" name="demo_user" value="prof_sharma" class="btn btn-sm btn-secondary w-100">
+                                <i class="bi bi-mortarboard text-navy" aria-hidden="true"></i> TPO / Faculty
                             </button>
                         </div>
                     </form>
                 </div>
-
-                <!-- Primary CTAs -->
-                <div class="d-flex flex-wrap gap-3 align-items-center">
-                    <a href="{% url 'opportunity_list' %}" class="btn btn-gradient btn-lg">
-                        <i class="bi bi-search"></i> Explore Opportunities
-                    </a>
-                    <a href="{% url 'skills_catalog' %}" class="btn btn-outline-secondary btn-lg">
-                        <i class="bi bi-diagram-3"></i> View Skill Taxonomy
-                    </a>
-                </div>
             </div>
 
-            <!-- Right Column: Portal Pulse Stats Card -->
-            <div class="col-lg-5 animate-fade-up stagger-2">
-                <div class="app-card p-4 bg-white">
-                    <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+            <!-- Right Column: Live Trending Internships & Jobs Card -->
+            <div class="col-lg-5 animate-fade-up stagger-1">
+                <div class="app-card p-3 p-md-4 bg-white">
+                    <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
                         <div class="d-flex align-items-center gap-2">
-                            <span class="bg-primary-subtle text-primary p-2 rounded-2">
-                                <i class="bi bi-speedometer2"></i>
-                            </span>
-                            <h5 class="fw-bold mb-0">Ecosystem Pulse</h5>
+                            <span class="stat-icon-chip blue"><i class="bi bi-fire" aria-hidden="true"></i></span>
+                            <div>
+                                <h6 class="fw-bold mb-0">Trending Openings Right Now</h6>
+                                <span class="text-muted" style="font-size: 0.74rem;">Apply directly with live skill matching</span>
+                            </div>
                         </div>
-                        <span class="badge bg-success-subtle text-success small d-flex align-items-center gap-1">
-                            <span class="spinner-grow spinner-grow-sm" role="status" style="width: 8px; height: 8px;"></span> Live
+                        <span class="badge-subtle badge-subtle-teal">
+                            <span class="status-dot online" aria-hidden="true"></span> {{ total_opportunities }} Open
                         </span>
                     </div>
 
-                    <!-- Metrics Grid -->
-                    <div class="row g-3 mb-3">
-                        <div class="col-6">
-                            <div class="stat-card-aligned">
-                                <div class="stat-label">Students</div>
-                                <div class="stat-number text-primary" data-count="{{ total_students }}">{{ total_students }}</div>
-                                <div class="small text-muted">Registered Cohort</div>
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        {% for opp in recent_opportunities|slice:":3" %}
+                        <div class="p-3 rounded-3 border bg-light d-flex justify-content-between align-items-center gap-2">
+                            <div class="flex-grow-1" style="min-width: 0;">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="badge-subtle {% if opp.opportunity_type == 'INTERNSHIP' %}badge-subtle-primary{% else %}badge-subtle-teal{% endif %}" style="font-size: 0.65rem;">
+                                        {{ opp.get_opportunity_type_display }}
+                                    </span>
+                                    <span class="text-muted" style="font-size: 0.7rem;">{{ opp.get_work_mode_display }}</span>
+                                </div>
+                                <h6 class="fw-bold mb-0 line-clamp-1" style="font-size: 0.9rem;">
+                                    <a href="{% url 'opportunity_detail' opp.id %}" class="text-dark text-decoration-none">{{ opp.title }}</a>
+                                </h6>
+                                <div class="small text-secondary line-clamp-1" style="font-size: 0.76rem;">
+                                    {{ opp.company.company_name|default:opp.company.user.username }} &bull; <strong class="text-teal">{{ opp.stipend_salary }}</strong>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="stat-card-aligned">
-                                <div class="stat-label">Offers Extended</div>
-                                <div class="stat-number text-success" data-count="{{ total_placed }}">{{ total_placed }}</div>
-                                <div class="small text-muted">Hired Talent</div>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="stat-card-aligned">
-                                <div class="stat-label">Active Drives</div>
-                                <div class="stat-number text-info" data-count="{{ total_opportunities }}">{{ total_opportunities }}</div>
-                                <div class="small text-muted">Open Positions</div>
-                            </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="stat-card-aligned">
-                                <div class="stat-label">Corporate MoUs</div>
-                                <div class="stat-number text-warning" data-count="{{ total_mous }}">{{ total_mous }}</div>
-                                <div class="small text-muted">Active Ties</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Feature Highlight Box -->
-                    <div class="p-3 bg-light rounded-3 border">
-                        <div class="d-flex align-items-center justify-content-between mb-1">
-                            <span class="small fw-bold text-dark"><i class="bi bi-cpu text-primary me-1"></i> Diagnostic Skill Match Engine</span>
-                            <span class="badge bg-success small">Automated</span>
-                        </div>
-                        <p class="small text-secondary mb-0">
-                            Quantifies student competency against employer job requirements using bounded multi-dimensional radar comparison.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Core Pillars Section -->
-<section class="py-5 bg-white border-bottom">
-    <div class="container py-4">
-        <div class="text-center max-w-2xl mx-auto mb-5">
-            <span class="badge-subtle badge-subtle-primary text-uppercase mb-2">Comprehensive Architecture</span>
-            <h2 class="fw-bold tracking-tight">Engineered for Academic & Recruitment Excellence</h2>
-            <p class="text-secondary small">Four specialized subsystems built for students, recruiters, and placement officers.</p>
-        </div>
-
-        <div class="row g-4">
-            <!-- Pillar 1 -->
-            <div class="col-md-4 animate-fade-up stagger-1">
-                <div class="app-card p-4 h-100 d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="brand-icon-box mb-3" style="background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%); width: 50px; height: 50px;">
-                            <i class="bi bi-radar fs-4"></i>
-                        </div>
-                        <h5 class="fw-bold mb-2">Diagnostic Skill Mapping</h5>
-                        <p class="text-secondary small mb-3">
-                            Standardized taxonomy across 5 core engineering domains. Students self-rate on a 5-point scale and generate real-time Radar charts against target job postings.
-                        </p>
-                    </div>
-                    <a href="{% url 'skills_catalog' %}" class="small fw-bold text-primary text-decoration-none">
-                        Explore Taxonomy <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Pillar 2 -->
-            <div class="col-md-4 animate-fade-up stagger-2">
-                <div class="app-card p-4 h-100 d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="brand-icon-box mb-3" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); width: 50px; height: 50px;">
-                            <i class="bi bi-briefcase fs-4"></i>
-                        </div>
-                        <h5 class="fw-bold mb-2">Internships & Campus Placement</h5>
-                        <p class="text-secondary small mb-3">
-                            Corporate partners post verified openings with custom skill thresholds. Students receive automated compatibility scores, apply in one click, and track video interview schedules.
-                        </p>
-                    </div>
-                    <a href="{% url 'opportunity_list' %}" class="small fw-bold text-success text-decoration-none">
-                        View Open Drives <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Pillar 3 -->
-            <div class="col-md-4 animate-fade-up stagger-3">
-                <div class="app-card p-4 h-100 d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="brand-icon-box mb-3" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); width: 50px; height: 50px;">
-                            <i class="bi bi-mortarboard fs-4"></i>
-                        </div>
-                        <h5 class="fw-bold mb-2">Curriculum Co-Design & MoUs</h5>
-                        <p class="text-secondary small mb-3">
-                            Direct channel for corporate recruiters to submit syllabus modernizations to the Board of Studies, sponsor joint Capstone challenges, and maintain active MoUs for NAAC accreditation.
-                        </p>
-                    </div>
-                    <a href="{% url 'collaboration_hub' %}" class="small fw-bold text-warning-dark text-decoration-none">
-                        Explore Collaborations <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Featured Opportunities Section -->
-<section class="py-5">
-    <div class="container py-3">
-        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-4">
-            <div>
-                <h3 class="fw-bold mb-1">Featured Campus Placement & Internship Drives</h3>
-                <p class="text-secondary small mb-0">High-stipend internships and competitive full-time placement packages.</p>
-            </div>
-            <a href="{% url 'opportunity_list' %}" class="btn btn-outline-primary btn-sm mt-2 mt-md-0">
-                View All Positions <i class="bi bi-arrow-right ms-1"></i>
-            </a>
-        </div>
-
-        <div class="row g-4">
-            {% for opp in recent_opportunities %}
-            <div class="col-md-6 col-lg-3">
-                <div class="app-card p-4 h-100 d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="d-flex align-items-center justify-content-between mb-2">
-                            <span class="badge-subtle {% if opp.opportunity_type == 'INTERNSHIP' %}badge-subtle-primary{% else %}badge-subtle-success{% endif %}">
-                                {{ opp.get_opportunity_type_display }}
-                            </span>
-                            <span class="small text-muted fw-semibold">{{ opp.work_mode }}</span>
-                        </div>
-
-                        <h6 class="fw-bold mb-1 line-clamp-1" style="min-height: 24px;">
-                            <a href="{% url 'opportunity_detail' opp.id %}" class="text-dark text-decoration-none">
-                                {{ opp.title }}
+                            <a href="{% url 'opportunity_detail' opp.id %}" class="btn btn-sm btn-primary text-nowrap">
+                                Apply <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             </a>
-                        </h6>
-                        <div class="small text-secondary mb-2 line-clamp-1">
-                            <i class="bi bi-building me-1 text-primary"></i> {{ opp.company.company_name|default:opp.company.user.username }}
                         </div>
-                        <div class="fw-bold text-success small mb-2">
-                            <i class="bi bi-cash-stack me-1"></i> {{ opp.stipend_salary }}
-                        </div>
-                        <p class="small text-muted line-clamp-2 mb-3" style="min-height: 38px;">
-                            {{ opp.description }}
-                        </p>
+                        {% empty %}
+                        <div class="p-4 text-center text-muted small">No active postings available right now.</div>
+                        {% endfor %}
                     </div>
 
-                    <div class="pt-3 border-top d-flex justify-content-between align-items-center">
-                        <span class="small text-muted text-truncate me-2"><i class="bi bi-geo-alt text-primary"></i> {{ opp.location|truncatechars:14 }}</span>
-                        <a href="{% url 'opportunity_detail' opp.id %}" class="btn btn-sm btn-outline-primary text-nowrap">
-                            Details
+                    <div class="d-flex align-items-center justify-content-between pt-2 border-top small">
+                        <span class="text-secondary"><i class="bi bi-radar text-teal me-1"></i> Instant match score on every role</span>
+                        <a href="{% url 'opportunity_list' %}" class="fw-semibold text-primary text-decoration-none">
+                            View All Roles <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. TRUST STRIP (Hidden until real partner logos are added with permission) -->
+{% if partner_logos %}
+<section class="py-3 bg-white border-bottom">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-center justify-content-center gap-4">
+            {% for logo in partner_logos %}
+            <img src="{{ logo.url }}" alt="{{ logo.name }}" height="28" loading="lazy">
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 3. LIVE NUMBERS FROM DATABASE -->
+<section class="py-4 bg-white border-bottom" aria-label="Portal live statistics">
+    <div class="container">
+        <div class="row g-3">
+            <div class="col-6 col-lg-3">
+                <div class="stat-card-aligned">
+                    <div class="stat-card-top">
+                        <span class="stat-label">Open Internships &amp; Jobs</span>
+                        <span class="stat-icon-chip teal"><i class="bi bi-briefcase" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="stat-number" data-count="{{ total_opportunities }}">{{ total_opportunities }}</div>
+                    <div class="stat-subtext">Verified roles open to apply</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card-aligned">
+                    <div class="stat-card-top">
+                        <span class="stat-label">Hiring Companies</span>
+                        <span class="stat-icon-chip navy"><i class="bi bi-building" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="stat-number" data-count="{{ total_recruiters }}">{{ total_recruiters }}</div>
+                    <div class="stat-subtext">{{ total_mous }} active corporate MoUs</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card-aligned">
+                    <div class="stat-card-top">
+                        <span class="stat-label">Registered Students</span>
+                        <span class="stat-icon-chip blue"><i class="bi bi-people" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="stat-number" data-count="{{ total_students }}">{{ total_students }}</div>
+                    <div class="stat-subtext">Candidates with skill profiles</div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card-aligned">
+                    <div class="stat-card-top">
+                        <span class="stat-label">Offers &amp; Placements</span>
+                        <span class="stat-icon-chip amber"><i class="bi bi-award" aria-hidden="true"></i></span>
+                    </div>
+                    <div class="stat-number" data-count="{{ total_placed }}">{{ total_placed }}</div>
+                    <div class="stat-subtext">Confirmed offers extended</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 4. FEATURED INTERNSHIPS, TRENDING JOBS & INDUSTRY PROJECTS (Front & Center) -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-4">
+            <div>
+                <span class="badge-subtle badge-subtle-primary text-uppercase mb-1">Apply Today</span>
+                <h2 class="h3 fw-bold mb-1">Latest Internships, Trending Jobs &amp; Live Projects</h2>
+                <p class="text-secondary small mb-0">High-demand campus internships and full-time openings ready for applications.</p>
+            </div>
+            <a href="{% url 'opportunity_list' %}" class="btn btn-primary btn-sm align-self-start align-self-md-auto">
+                Browse All {{ total_opportunities }} Roles <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        <div class="row g-3 g-lg-4">
+            {% for opp in recent_opportunities|slice:":4" %}
+            <div class="col-md-6 col-lg-3">
+                <div class="app-card p-4 h-100 equal-card-container">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="badge-subtle {% if opp.opportunity_type == 'INTERNSHIP' %}badge-subtle-primary{% else %}badge-subtle-teal{% endif %}">
+                                {{ opp.get_opportunity_type_display }}
+                            </span>
+                            <span class="text-muted small fw-medium">{{ opp.work_mode }}</span>
+                        </div>
+                        <h6 class="fw-bold mb-1 line-clamp-1">
+                            <a href="{% url 'opportunity_detail' opp.id %}" class="text-dark text-decoration-none">{{ opp.title }}</a>
+                        </h6>
+                        <div class="small text-secondary mb-2 line-clamp-1">
+                            <i class="bi bi-building me-1 text-primary" aria-hidden="true"></i> {{ opp.company.company_name|default:opp.company.user.username }}
+                        </div>
+                        <div class="fw-semibold text-teal small mb-2">
+                            <i class="bi bi-cash-stack me-1" aria-hidden="true"></i> {{ opp.stipend_salary }}
+                        </div>
+                        <p class="small text-muted line-clamp-2 mb-3">{{ opp.description }}</p>
+                    </div>
+                    <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                        <span class="small text-muted text-truncate me-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ opp.location|truncatechars:14 }}</span>
+                        <a href="{% url 'opportunity_detail' opp.id %}" class="btn btn-sm btn-outline-primary text-nowrap">View &amp; Apply</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="app-card p-4 text-center text-muted">No opportunities published yet.</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if collab_projects %}
+        <div class="row g-3 mt-3">
+            {% for project in collab_projects|slice:":2" %}
+            <div class="col-md-6">
+                <div class="app-card-static p-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                    <div>
+                        <span class="badge-subtle badge-subtle-warning mb-1">{{ project.get_project_type_display }}</span>
+                        <h6 class="fw-bold mb-0">{{ project.title }}</h6>
+                        <div class="small text-secondary">{{ project.industry_partner.company_name|default:project.industry_partner.user.username }}</div>
+                    </div>
+                    <a href="{% url 'collaboration_hub' %}" class="btn btn-sm btn-outline-secondary text-nowrap">Explore Project</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- 5. HOW IT WORKS (Role-Tabbed Walkthrough) -->
+<section id="how-it-works" class="py-5 bg-white border-top border-bottom">
+    <span id="for-students" class="visually-hidden">For Students</span>
+    <span id="for-industry" class="visually-hidden">For Industry</span>
+    <span id="for-colleges" class="visually-hidden">For Colleges</span>
+    <span id="for-faculty" class="visually-hidden">For Faculty</span>
+
+    <div class="container">
+        <div class="text-center mx-auto mb-4" style="max-width: 640px;">
+            <span class="badge-subtle badge-subtle-primary text-uppercase mb-2">How It Works</span>
+            <h2 class="h3 fw-bold mb-2">Built for Applicants, Hiring Teams &amp; Colleges</h2>
+            <p class="text-secondary small mb-3">Switch tabs to see how SkillLink streamlines applications, candidate matching, and campus placements.</p>
+
+            <!-- Role Tabs -->
+            <ul class="nav role-tabs-nav justify-content-center" id="howItWorksTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="tab-student-btn" data-bs-toggle="tab" data-bs-target="#tab-student" type="button" role="tab" aria-selected="true">
+                        <i class="bi bi-person-badge me-1" aria-hidden="true"></i> Student
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-company-btn" data-bs-toggle="tab" data-bs-target="#tab-company" type="button" role="tab" aria-selected="false">
+                        <i class="bi bi-building me-1" aria-hidden="true"></i> Company / Recruiter
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-tpo-btn" data-bs-toggle="tab" data-bs-target="#tab-tpo" type="button" role="tab" aria-selected="false">
+                        <i class="bi bi-bank me-1" aria-hidden="true"></i> Placement Officer
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-faculty-btn" data-bs-toggle="tab" data-bs-target="#tab-faculty" type="button" role="tab" aria-selected="false">
+                        <i class="bi bi-mortarboard me-1" aria-hidden="true"></i> Faculty
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="tab-content" id="howItWorksContent">
+            <!-- Student Tab -->
+            <div class="tab-pane fade show active" id="tab-student" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">1</span>
+                            <h6 class="fw-bold mb-2">Build Profile &amp; Skills</h6>
+                            <p class="small text-secondary mb-0">Add education, CGPA, resume link, and rate your technical skills on a 1&ndash;5 scale or auto-extract from resume text.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">2</span>
+                            <h6 class="fw-bold mb-2">See Your Role Match</h6>
+                            <p class="small text-secondary mb-0">Instantly view your compatibility score and exact skill gaps for every internship and trending job.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">3</span>
+                            <h6 class="fw-bold mb-2">Apply in One Click</h6>
+                            <p class="small text-secondary mb-0">Submit applications with your portfolio and verified skill badges directly to hiring companies.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">4</span>
+                            <h6 class="fw-bold mb-2">Track Interviews &amp; Offers</h6>
+                            <p class="small text-secondary mb-0">Follow your live hiring status from Shortlisted to Interview Scheduled and Offer Extended.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Company Tab -->
+            <div class="tab-pane fade" id="tab-company" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">1</span>
+                            <h6 class="fw-bold mb-2">Create Partner Profile</h6>
+                            <p class="small text-secondary mb-0">Register your organisation, sector, and recruiter profile with institutional TPO verification.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">2</span>
+                            <h6 class="fw-bold mb-2">Post Roles &amp; Skill Bars</h6>
+                            <p class="small text-secondary mb-0">Publish internships, full-time jobs, or R&amp;D challenges specifying required skills and minimum 1&ndash;5 levels.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">3</span>
+                            <h6 class="fw-bold mb-2">Review Ranked Candidates</h6>
+                            <p class="small text-secondary mb-0">Inspect applicants automatically sorted by transparent skill-match score, verified badges, and CGPA.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">4</span>
+                            <h6 class="fw-bold mb-2">Shortlist &amp; Hire</h6>
+                            <p class="small text-secondary mb-0">Schedule interviews, extend offers, and share syllabus feedback with academic boards.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Placement Officer Tab -->
+            <div class="tab-pane fade" id="tab-tpo" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">1</span>
+                            <h6 class="fw-bold mb-2">Verify Student Cohort</h6>
+                            <p class="small text-secondary mb-0">Audit student academic records, CGPA eligibility, and verify technical certifications across departments.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">2</span>
+                            <h6 class="fw-bold mb-2">Approve Campus Drives</h6>
+                            <p class="small text-secondary mb-0">Moderate incoming corporate job and internship postings to maintain placement policy compliance.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">3</span>
+                            <h6 class="fw-bold mb-2">Inspect Skill Heatmaps</h6>
+                            <p class="small text-secondary mb-0">Compare branch-wise readiness against corporate demand to plan targeted upskilling workshops.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">4</span>
+                            <h6 class="fw-bold mb-2">Export Audit Reports</h6>
+                            <p class="small text-secondary mb-0">Generate CSV and printable PDF placement &amp; MoU reports aligned with NAAC and NBA criteria.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Faculty Tab -->
+            <div class="tab-pane fade" id="tab-faculty" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">1</span>
+                            <h6 class="fw-bold mb-2">Validate Student Skills</h6>
+                            <p class="small text-secondary mb-0">Review project credentials and verify student competencies so verified badges stand out to recruiters.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">2</span>
+                            <h6 class="fw-bold mb-2">Propose Joint Projects</h6>
+                            <p class="small text-secondary mb-0">Co-lead industry-sponsored Capstone projects, hackathons, and applied R&amp;D engagements.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">3</span>
+                            <h6 class="fw-bold mb-2">Evaluate Industry Advisory</h6>
+                            <p class="small text-secondary mb-0">Review syllabus modernization proposals submitted by corporate teams for Board of Studies action.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-lg-3">
+                        <div class="app-card p-4 h-100">
+                            <span class="step-number-badge mb-3">4</span>
+                            <h6 class="fw-bold mb-2">Mentor Readiness</h6>
+                            <p class="small text-secondary mb-0">Guide students through skill-gap remediation and invite industry architects for campus workshops.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. KEY FEATURES -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mx-auto mb-4" style="max-width: 620px;">
+            <span class="badge-subtle badge-subtle-teal text-uppercase mb-2">Why SkillLink</span>
+            <h2 class="h3 fw-bold mb-2">Everything You Need to Land &amp; Manage Placements</h2>
+            <p class="text-secondary small mb-0">Built to connect skills directly to internships, trending jobs, and industry collaboration.</p>
+        </div>
+
+        <div class="row g-3 g-lg-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="app-card p-4 h-100 equal-card-container">
+                    <div>
+                        <div class="brand-icon-box mb-3"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
+                        <h6 class="fw-bold mb-2">Internships &amp; Trending Jobs</h6>
+                        <p class="small text-secondary mb-3">Search and filter verified internships, full-time placements, and remote opportunities.</p>
+                    </div>
+                    <a href="{% url 'opportunity_list' %}" class="small fw-semibold text-primary text-decoration-none">Browse Roles <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="app-card p-4 h-100 equal-card-container">
+                    <div>
+                        <div class="brand-icon-box icon-teal mb-3"><i class="bi bi-radar" aria-hidden="true"></i></div>
+                        <h6 class="fw-bold mb-2">Skill Gap Radar</h6>
+                        <p class="small text-secondary mb-3">See exactly which skills match a job description and where to improve before applying.</p>
+                    </div>
+                    <a href="{% url 'skill_gap_analysis' %}" class="small fw-semibold text-teal text-decoration-none">Launch Analyzer <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="app-card p-4 h-100 equal-card-container">
+                    <div>
+                        <div class="brand-icon-box icon-navy mb-3"><i class="bi bi-diagram-3" aria-hidden="true"></i></div>
+                        <h6 class="fw-bold mb-2">1&ndash;5 Skill Taxonomy</h6>
+                        <p class="small text-secondary mb-3">Standardized skill catalog with faculty verification badges and resume keyword extraction.</p>
+                    </div>
+                    <a href="{% url 'skills_catalog' %}" class="small fw-semibold text-navy text-decoration-none">Browse Catalog <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="app-card p-4 h-100 equal-card-container">
+                    <div>
+                        <div class="brand-icon-box icon-warning mb-3"><i class="bi bi-people" aria-hidden="true"></i></div>
+                        <h6 class="fw-bold mb-2">Industry Collaboration</h6>
+                        <p class="small text-secondary mb-3">Joint Capstone challenges, Board of Studies curriculum feedback, and corporate MoUs.</p>
+                    </div>
+                    <a href="{% url 'collaboration_hub' %}" class="small fw-semibold text-warning-dark text-decoration-none">Open Hub <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 7. SKILLS IN DEMAND (Live Chart + Badges) -->
+<section class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-5">
+                <span class="badge-subtle badge-subtle-primary text-uppercase mb-2">Market Demand Telemetry</span>
+                <h2 class="h3 fw-bold mb-2">Most In-Demand Skills in Current Jobs</h2>
+                <p class="text-secondary small mb-3">
+                    Live corporate demand index derived from active role requirements and skill benchmarks across the portal.
+                </p>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    {% for sk in trending_skills %}
+                    <span class="meta-chip-item">
+                        <i class="bi bi-lightning-charge-fill text-primary" aria-hidden="true"></i>
+                        <strong class="text-dark">{{ sk.name }}</strong>
+                        <span class="text-teal">{{ sk.industry_demand_index }}/100</span>
+                    </span>
+                    {% endfor %}
+                </div>
+                <a href="{% url 'skills_catalog' %}" class="btn btn-sm btn-outline-primary">
+                    Explore Full Skill Catalog <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="col-lg-7">
+                <div class="app-card p-3 p-md-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <h6 class="fw-bold mb-0">Industry Demand Index (0&ndash;100)</h6>
+                        <span class="badge-subtle badge-subtle-neutral">Database Live</span>
+                    </div>
+                    <div style="height: 270px; position: relative;">
+                        <canvas id="homeDemandChart" aria-label="Skills in demand bar chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 8. EVENTS (Workshops, Hackathons, Guest Lectures, Campus Drives) -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 mb-4">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <h2 class="h4 fw-bold mb-0">Upcoming Workshops, Hackathons &amp; Campus Drives</h2>
+                    <span class="badge-subtle badge-subtle-neutral">Demo Schedule</span>
+                </div>
+                <p class="text-secondary small mb-0">Skill-building sessions and hiring drives curated for students and faculty.</p>
+            </div>
+            <a href="{% url 'events' %}" class="btn btn-outline-secondary btn-sm align-self-start align-self-md-auto">
+                All Events <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        <div class="row g-3 g-lg-4">
+            {% for ev in demo_events %}
+            <div class="col-md-6 col-lg-3">
+                <div class="app-card p-4 h-100 equal-card-container">
+                    <div>
+                        <span class="badge-subtle {{ ev.badge_class }} mb-2">{{ ev.category }}</span>
+                        <h6 class="fw-bold mb-2">{{ ev.title }}</h6>
+                        <p class="small text-secondary mb-3">{{ ev.description }}</p>
+                    </div>
+                    <div class="pt-3 border-top small text-muted">
+                        <div><i class="bi bi-calendar3 me-1 text-primary" aria-hidden="true"></i> {{ ev.date }}</div>
+                        <div><i class="bi bi-geo-alt me-1 text-teal" aria-hidden="true"></i> {{ ev.mode }}</div>
+                    </div>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </div>
 </section>
 
-<!-- Trending Skills Bar -->
+<!-- 9. SUCCESS STORIES (Hidden when empty per Blueprint consent rules) -->
+{% if testimonials %}
 <section class="py-5 bg-white border-top">
-    <div class="container text-center">
-        <h4 class="fw-bold mb-2">Most In-Demand Skills in Current Drives</h4>
-        <p class="text-secondary small mb-4">Competencies with highest corporate recruitment demand indices.</p>
-
-        <div class="d-flex flex-wrap justify-content-center gap-2">
-            {% for sk in trending_skills %}
-            <span class="app-card-static px-3 py-2 rounded-pill d-inline-flex align-items-center gap-2 small">
-                <i class="bi bi-fire text-danger"></i>
-                <strong class="text-dark">{{ sk.name }}</strong>
-                <span class="badge-subtle badge-subtle-primary" style="font-size: 0.7rem;">Index: {{ sk.industry_demand_index }}/100</span>
-            </span>
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="h4 fw-bold mb-1">Verified Student &amp; Partner Stories</h2>
+        </div>
+        <div class="row g-4">
+            {% for t in testimonials %}
+            <div class="col-md-4">
+                <div class="app-card p-4 h-100">
+                    <p class="small text-secondary mb-3">"{{ t.quote }}"</p>
+                    <div class="fw-bold small">{{ t.author }}</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">{{ t.role }}</div>
+                </div>
+            </div>
             {% endfor %}
         </div>
     </div>
 </section>
+{% endif %}
+
+<!-- 10. FAQ & FINAL CALL TO ACTION -->
+<section class="py-5 bg-white border-top">
+    <div class="container">
+        <div class="row g-4 align-items-start">
+            <div class="col-lg-5">
+                <span class="badge-subtle badge-subtle-primary text-uppercase mb-2">Common Questions</span>
+                <h2 class="h3 fw-bold mb-2">Frequently Asked Questions</h2>
+                <p class="text-secondary small mb-3">
+                    Learn how applying for internships, skill match scores, and recruiter shortlisting work.
+                </p>
+                <a href="{% url 'about' %}" class="small fw-semibold text-primary text-decoration-none">
+                    Read full platform architecture <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+            <div class="col-lg-7">
+                <div class="accordion" id="homeFaqAccordion">
+                    <div class="accordion-item border rounded-3 mb-2 overflow-hidden">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button fw-semibold small" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                How do I apply for internships and jobs on SkillLink?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#homeFaqAccordion">
+                            <div class="accordion-body small text-secondary">
+                                Create a Student account, add your top skills (1&ndash;5 proficiency), browse open roles in Opportunities, check your automated match score, and click Apply with your resume or portfolio link.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item border rounded-3 mb-2 overflow-hidden">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold small" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                How is the student-to-role skill match percentage calculated?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#homeFaqAccordion">
+                            <div class="accordion-body small text-secondary">
+                                Each student skill is rated from 1 to 5 and each role defines required skill levels. The match score computes the share of required competency levels you meet (capped at 100% per skill), showing both strengths and skill gaps.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item border rounded-3 mb-2 overflow-hidden">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold small" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                How do faculty and placement officers verify student skills?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#homeFaqAccordion">
+                            <div class="accordion-body small text-secondary">
+                                Students attach project credentials or certification URLs to their skill entries. Faculty and TPO coordinators review and mark those skills as Faculty Verified, highlighting them to recruiters.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item border rounded-3 overflow-hidden">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed fw-semibold small" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                Can companies post jobs and track applicants here?
+                            </button>
+                        </h2>
+                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#homeFaqAccordion">
+                            <div class="accordion-body small text-secondary">
+                                Yes. Company recruiters can publish internships, full-time roles, and joint Capstone projects, rank applicants by skill match, schedule interviews, and extend offers from their dashboard.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Final Navy CTA Banner -->
+        <div class="cta-navy-band p-4 p-md-5 mt-5">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <h3 class="h3 fw-bold text-white mb-2">Ready to Find Your Next Internship or Hire Top Campus Talent?</h3>
+                    <p class="small text-light opacity-75 mb-0">
+                        Explore verified roles right now or sign up as a Student or Industry Recruiter to get started.
+                    </p>
+                </div>
+                <div class="col-lg-4 d-flex flex-wrap justify-content-lg-end gap-2">
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'opportunity_list' %}" class="btn btn-primary btn-lg">Explore Roles</a>
+                    {% else %}
+                    <a href="{% url 'register' %}?role=STUDENT" class="btn btn-primary">Student Sign Up</a>
+                    <a href="{% url 'register' %}?role=RECRUITER" class="btn btn-teal">Company Sign Up</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.getElementById('homeDemandChart');
+    if (!canvas) return;
+    const dataPayload = JSON.parse('{{ demand_chart_json|safe }}');
+    if (!dataPayload.labels || dataPayload.labels.length === 0) return;
+
+    const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+    const demandChart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: dataPayload.labels,
+            datasets: [{
+                label: 'Industry Demand Index',
+                data: dataPayload.demand,
+                backgroundColor: '#2563EB',
+                borderRadius: 6,
+                barThickness: 18
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: { color: 'rgba(148, 163, 184, 0.2)' },
+                    ticks: { color: isDark() ? '#CBD5E1' : '#475569', font: { family: "'Inter', sans-serif", size: 11 } }
+                },
+                y: {
+                    grid: { display: false },
+                    ticks: { color: isDark() ? '#F8FAFC' : '#0F172A', font: { family: "'Inter', sans-serif", size: 12, weight: '600' } }
+                }
+            }
+        }
+    });
+
+    window.addEventListener('skilllink-theme-changed', (e) => {
+        const dark = e.detail && e.detail.dark;
+        demandChart.options.scales.x.ticks.color = dark ? '#CBD5E1' : '#475569';
+        demandChart.options.scales.y.ticks.color = dark ? '#F8FAFC' : '#0F172A';
+        demandChart.update();
+    });
+});
+</script>
 {% endblock %}

@@ -1,209 +1,290 @@
 {% extends 'base.html' %}
 
-{% block title %}Training & Placement Office (TPO) Dashboard | SkillLink{% endblock %}
+{% block title %}Training & Placement Office (TPO) & Faculty Dashboard | SkillLink{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <!-- TPO Header Banner -->
-    <div class="app-card p-4 mb-4 bg-white animate-fade-up">
-        <div class="row align-items-center g-3">
-            <div class="col-md-8 d-flex align-items-center gap-3">
-                <div class="brand-icon-box" style="width: 60px; height: 60px; font-size: 1.6rem; background: var(--slate-900);">
-                    <i class="bi bi-mortarboard-fill"></i>
-                </div>
-                <div>
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                        <h4 class="fw-bold mb-0 text-dark">{{ user.get_full_name|default:user.username }}</h4>
-                        <span class="badge-role-pill badge-role-faculty">TPO Director</span>
-                    </div>
-                    <div class="text-secondary small d-flex flex-wrap align-items-center gap-2">
-                        <span class="meta-chip-item"><i class="bi bi-shield-check text-primary"></i> {{ profile.faculty_department|default:'Training & Placement Cell' }}</span>
-                        <span class="meta-chip-item"><i class="bi bi-card-heading text-primary"></i> Emp ID: {{ profile.employee_id|default:'TPO-DIR' }}</span>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4 text-md-end d-flex justify-content-md-end gap-2">
-                <a href="{% url 'analytics' %}" class="btn btn-primary btn-sm">
-                    <i class="bi bi-graph-up-arrow"></i> Accreditation Analytics
-                </a>
-                <a href="{% url 'collaboration_hub' %}" class="btn btn-outline-secondary btn-sm">
-                    <i class="bi bi-handshake"></i> MoUs
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Institutional KPIs -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-3 col-6 animate-fade-up stagger-1">
-            <div class="stat-card stat-card-aligned">
-                <div class="stat-label">Eligible Students</div>
-                <div class="stat-number text-primary" data-count="{{ total_students }}">{{ total_students }}</div>
-                <div class="small text-muted mt-auto pt-2">Graduating Cohort</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6 animate-fade-up stagger-2">
-            <div class="stat-card stat-card-aligned">
-                <div class="stat-label">Placement Rate</div>
-                <div class="stat-number text-success" data-count="{{ placement_rate }}" data-is-pct="true">{{ placement_rate }}%</div>
-                <div class="w-100 mt-auto pt-2">
-                    <div class="progress" style="height: 6px;">
-                        <div class="progress-bar bg-success" style="width: {{ placement_rate }}%"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6 animate-fade-up stagger-3">
-            <div class="stat-card stat-card-aligned">
-                <div class="stat-label">Placed Students</div>
-                <div class="stat-number text-info" data-count="{{ total_placed }}">{{ total_placed }}</div>
-                <div class="small text-muted mt-auto pt-2">With Confirmed Offers</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6 animate-fade-up stagger-4">
-            <div class="stat-card stat-card-aligned">
-                <div class="stat-label">Corporate MoUs</div>
-                <div class="stat-number text-warning" data-count="{{ active_mous }}">{{ active_mous }}</div>
-                <div class="small text-muted mt-auto pt-2">Active Institutional Ties</div>
-            </div>
-        </div>
-    </div>
-
+<div class="container dashboard-shell">
     <div class="row g-4">
-        <!-- Main Column: Approvals & Stream -->
-        <div class="col-lg-8">
-            <!-- Pending Approvals Alert -->
-            {% if pending_approvals %}
-            <div class="app-card p-4 mb-4 bg-white border-warning animate-fade-up">
-                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <i class="bi bi-clock-history text-warning fs-5"></i>
-                        <h5 class="fw-bold mb-0 text-dark">Pending Drive Approvals</h5>
-                    </div>
-                    <span class="badge-subtle badge-subtle-warning">{{ pending_approvals.count }} Pending</span>
-                </div>
+        <!-- Left Sidebar (Drawer on Mobile) -->
+        <div class="col-lg-3">
+            {% include 'partials/dashboard_sidebar.html' %}
+        </div>
 
-                <div class="d-flex flex-column gap-3">
-                    {% for opp in pending_approvals %}
-                    <div class="p-3 border rounded-3 bg-light d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <!-- Main Workspace -->
+        <div class="col-lg-9">
+            <!-- TPO / Faculty Header Banner -->
+            <div class="app-card p-3 p-md-4 mb-4 bg-white animate-fade-up">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-7 d-flex align-items-center gap-3">
+                        <div class="brand-icon-box icon-navy" style="width: 48px; height: 48px; font-size: 1.35rem;">
+                            <i class="bi bi-mortarboard-fill"></i>
+                        </div>
                         <div>
-                            <h6 class="fw-bold mb-1">{{ opp.title }}</h6>
-                            <div class="small text-muted">
-                                {{ opp.company.company_name }} | {{ opp.stipend_salary }} | Min CGPA: {{ opp.min_cgpa }}
+                            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                <h4 class="h5 fw-bold mb-0 text-dark">{{ user.get_full_name|default:user.username }}</h4>
+                                <span class="badge-role-pill badge-role-faculty">TPO &amp; Faculty Coordinator</span>
+                            </div>
+                            <div class="text-secondary small d-flex flex-wrap align-items-center gap-2">
+                                <span class="meta-chip-item"><i class="bi bi-shield-check text-primary"></i> {{ profile.faculty_department|default:'Training & Placement Cell' }}</span>
+                                <span class="meta-chip-item"><i class="bi bi-card-heading text-primary"></i> Emp ID: {{ profile.employee_id|default:'TPO-DIR' }}</span>
                             </div>
                         </div>
-                        <form method="post" action="{% url 'tpo_approve_opportunity' opp.id %}" class="d-flex gap-2">
-                            {% csrf_token %}
-                            <button type="submit" name="action" value="approve" class="btn btn-sm btn-success">
-                                <i class="bi bi-check-lg"></i> Approve
-                            </button>
-                            <button type="submit" name="action" value="close" class="btn btn-sm btn-outline-danger">
-                                <i class="bi bi-x-lg"></i> Reject
-                            </button>
-                        </form>
+                    </div>
+                    <div class="col-md-5 text-md-end d-flex justify-content-md-end flex-wrap gap-2">
+                        <a href="{% url 'collaboration_hub' %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-people"></i> MoUs &amp; Hub
+                        </a>
+                        <a href="{% url 'analytics' %}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-graph-up-arrow"></i> Accreditation Analytics
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Institutional KPIs -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-6 animate-fade-up stagger-1">
+                    <div class="stat-card-aligned">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Eligible Cohort</span>
+                            <span class="stat-icon-chip blue"><i class="bi bi-people"></i></span>
+                        </div>
+                        <div class="stat-number" data-count="{{ total_students }}">{{ total_students }}</div>
+                        <div class="stat-subtext mt-auto pt-1">Registered Students</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 animate-fade-up stagger-2">
+                    <div class="stat-card-aligned">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Placement Rate</span>
+                            <span class="stat-icon-chip teal"><i class="bi bi-graph-up"></i></span>
+                        </div>
+                        <div class="stat-number" data-count="{{ placement_rate }}" data-is-pct="true">{{ placement_rate }}%</div>
+                        <div class="w-100 mt-auto pt-2">
+                            <div class="progress" style="height: 5px;">
+                                <div class="progress-bar" style="width: {{ placement_rate }}%; background: var(--brand-teal);"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 animate-fade-up stagger-3">
+                    <div class="stat-card-aligned">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Placed Students</span>
+                            <span class="stat-icon-chip navy"><i class="bi bi-check2-circle"></i></span>
+                        </div>
+                        <div class="stat-number" data-count="{{ total_placed }}">{{ total_placed }}</div>
+                        <div class="stat-subtext mt-auto pt-1">Confirmed Offers</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 animate-fade-up stagger-4">
+                    <div class="stat-card-aligned">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Active MoUs</span>
+                            <span class="stat-icon-chip amber"><i class="bi bi-building"></i></span>
+                        </div>
+                        <div class="stat-number" data-count="{{ active_mous }}">{{ active_mous }}</div>
+                        <div class="stat-subtext mt-auto pt-1">Institutional Ties</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Actions -->
+            {% if pending_actions %}
+            <div class="app-card p-3 p-md-4 mb-4 bg-white">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <h5 class="h6 fw-bold mb-0"><i class="bi bi-check2-square text-primary me-2"></i> Pending Governance Actions</h5>
+                    <span class="badge-subtle badge-subtle-warning">{{ pending_actions|length }} Action(s)</span>
+                </div>
+                <div class="row g-2">
+                    {% for act in pending_actions %}
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded-3 bg-light d-flex justify-content-between align-items-center gap-3">
+                            <div>
+                                <div class="fw-semibold small text-dark"><i class="bi {{ act.icon }} text-primary me-1"></i> {{ act.title }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ act.subtitle }}</div>
+                            </div>
+                            <a href="{% url act.url_name %}" class="btn btn-sm btn-outline-primary text-nowrap">{{ act.cta }}</a>
+                        </div>
                     </div>
                     {% endfor %}
                 </div>
             </div>
             {% endif %}
 
-            <!-- Live Recruitment Stream -->
-            <div class="app-card p-4 bg-white animate-fade-up">
+            <!-- Department Skill Gap Heatmap -->
+            <div class="app-card p-4 mb-4 bg-white">
                 <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="bg-primary-subtle text-primary p-2 rounded-2">
-                            <i class="bi bi-activity"></i>
-                        </span>
-                        <h5 class="fw-bold mb-0">Campus Recruitment Audit Stream</h5>
+                    <div>
+                        <h5 class="h6 fw-bold mb-0"><i class="bi bi-grid-3x3-gap text-teal me-2"></i> Department Skill Readiness Heatmap</h5>
+                        <span class="small text-muted">Average student proficiency (0&ndash;5) across high-demand industry skills</span>
                     </div>
-                    <a href="{% url 'manage_applications' %}" class="small text-primary text-decoration-none fw-semibold">
-                        View Full Pipeline <i class="bi bi-arrow-right"></i>
+                    <a href="{% url 'export_placement_csv' %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-download"></i> Export CSV
                     </a>
                 </div>
-
                 <div class="table-responsive">
                     <table class="table-modern">
                         <thead>
                             <tr>
-                                <th>Candidate</th>
-                                <th>Drive & Company</th>
-                                <th>Match Score</th>
-                                <th>Status</th>
+                                <th>Department</th>
+                                {% for sk in heatmap_skills %}
+                                <th class="text-center">{{ sk.name|truncatechars:14 }}</th>
+                                {% endfor %}
                             </tr>
                         </thead>
                         <tbody>
-                            {% for app in recent_applications %}
+                            {% for row in dept_skill_heatmap %}
                             <tr>
                                 <td>
-                                    <strong>{{ app.student.user.get_full_name|default:app.student.user.username }}</strong><br>
-                                    <span class="text-muted small">{{ app.student.department }}</span>
+                                    <strong>{{ row.dept }}</strong>
+                                    <div class="text-muted" style="font-size: 0.72rem;">{{ row.full_dept }}</div>
                                 </td>
+                                {% for cell in row.cells %}
                                 <td>
-                                    <strong>{{ app.opportunity.title }}</strong><br>
-                                    <span class="text-secondary small">{{ app.opportunity.company.company_name }}</span>
+                                    <div class="heatmap-cell {% if cell.pct >= 70 %}heatmap-high{% elif cell.pct >= 40 %}heatmap-mid{% else %}heatmap-low{% endif %}">
+                                        {{ cell.avg }}/5 ({{ cell.pct }}%)
+                                    </div>
                                 </td>
-                                <td>
-                                    <span class="match-badge" style="font-size: 0.72rem; padding: 0.25rem 0.6rem;">
-                                        <i class="bi bi-lightning-charge-fill"></i> {{ app.match_score }}%
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="badge-subtle {% if app.status == 'OFFERED' %}badge-subtle-success{% elif app.status == 'INTERVIEW_SCHEDULED' %}badge-subtle-primary{% elif app.status == 'SHORTLISTED' %}badge-subtle-warning{% else %}badge-subtle-neutral{% endif %}">
-                                        {{ app.get_status_display }}
-                                    </span>
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-4">No recent activity recorded.</td>
+                                {% endfor %}
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
             </div>
-        </div>
 
-        <!-- Sidebar: Corporate Demands & BoS Queue -->
-        <div class="col-lg-4">
-            <!-- Corporate Skill Demand -->
-            <div class="app-card p-4 mb-4 bg-white animate-fade-up">
-                <h5 class="fw-bold mb-2"><i class="bi bi-graph-up text-primary me-2"></i> Corporate Demand Indices</h5>
-                <p class="small text-secondary mb-3">Skills demanded across active campus recruitment drives.</p>
-
-                <div class="d-flex flex-column gap-3">
-                    {% for sk in top_demanded_skills %}
-                    <div>
-                        <div class="d-flex justify-content-between small fw-semibold mb-1">
-                            <span>{{ sk.name }}</span>
-                            <span class="text-primary">{{ sk.industry_demand_index }}/100</span>
+            <div class="row g-4">
+                <!-- Main Column: Approvals & Audit Stream -->
+                <div class="col-xl-8">
+                    {% if pending_approvals %}
+                    <div class="app-card p-4 mb-4 bg-white border-warning">
+                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-clock-history text-warning fs-5"></i>
+                                <h5 class="h6 fw-bold mb-0 text-dark">Pending Drive Approvals</h5>
+                            </div>
+                            <span class="badge-subtle badge-subtle-warning">{{ pending_approvals.count }} Pending</span>
                         </div>
-                        <div class="progress" style="height: 6px;">
-                            <div class="progress-bar bg-primary" style="width: {{ sk.industry_demand_index }}%"></div>
+
+                        <div class="d-flex flex-column gap-3">
+                            {% for opp in pending_approvals %}
+                            <div class="p-3 border rounded-3 bg-light d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                                <div>
+                                    <h6 class="fw-bold mb-1">{{ opp.title }}</h6>
+                                    <div class="small text-muted">
+                                        {{ opp.company.company_name }} | {{ opp.stipend_salary }} | Min CGPA: {{ opp.min_cgpa }}
+                                    </div>
+                                </div>
+                                <form method="post" action="{% url 'tpo_approve_opportunity' opp.id %}" class="d-flex gap-2">
+                                    {% csrf_token %}
+                                    <button type="submit" name="action" value="approve" class="btn btn-sm btn-success">
+                                        <i class="bi bi-check-lg"></i> Approve
+                                    </button>
+                                    <button type="submit" name="action" value="close" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-x-lg"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                            {% endfor %}
                         </div>
                     </div>
-                    {% endfor %}
-                </div>
-            </div>
+                    {% endif %}
 
-            <!-- Syllabus Feedback Queue -->
-            <div class="app-card p-4 bg-white animate-fade-up stagger-2">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <h5 class="fw-bold mb-0"><i class="bi bi-book text-warning me-2"></i> BoS Syllabus Queue</h5>
-                    <a href="{% url 'collaboration_hub' %}" class="small text-primary text-decoration-none">All</a>
-                </div>
-                <p class="small text-secondary mb-3">Industry recommendations awaiting curriculum committee review:</p>
+                    <div class="app-card p-4 bg-white">
+                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="stat-icon-chip blue"><i class="bi bi-activity"></i></span>
+                                <h5 class="h6 fw-bold mb-0">Campus Recruitment Audit Stream</h5>
+                            </div>
+                            <a href="{% url 'manage_applications' %}" class="small text-primary text-decoration-none fw-semibold">
+                                View Full Pipeline <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
 
-                <div class="d-flex flex-column gap-2">
-                    {% for fb in recent_feedbacks %}
-                    <div class="p-2 border rounded-2 bg-light small">
-                        <div class="fw-bold text-dark">{{ fb.course_name }}</div>
-                        <div class="text-muted small">{{ fb.observed_industry_gap|truncatechars:65 }}</div>
-                        <span class="badge-subtle badge-subtle-warning mt-1">{{ fb.get_status_display }}</span>
+                        <div class="table-responsive">
+                            <table class="table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>Candidate</th>
+                                        <th>Drive &amp; Company</th>
+                                        <th>Match Score</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for app in recent_applications %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ app.student.user.get_full_name|default:app.student.user.username }}</strong><br>
+                                            <span class="text-muted small">{{ app.student.department }}</span>
+                                        </td>
+                                        <td>
+                                            <strong>{{ app.opportunity.title }}</strong><br>
+                                            <span class="text-secondary small">{{ app.opportunity.company.company_name }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="match-badge">
+                                                <i class="bi bi-lightning-charge-fill"></i> {{ app.match_score }}%
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge-subtle {% if app.status == 'OFFERED' %}badge-subtle-teal{% elif app.status == 'INTERVIEW_SCHEDULED' %}badge-subtle-primary{% elif app.status == 'SHORTLISTED' %}badge-subtle-warning{% else %}badge-subtle-neutral{% endif %}">
+                                                {{ app.get_status_display }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">No recent activity recorded.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                    {% empty %}
-                    <div class="small text-muted text-center py-2">No feedback pending.</div>
-                    {% endfor %}
+                </div>
+
+                <!-- Right Column: Corporate Demand & BoS Queue -->
+                <div class="col-xl-4">
+                    <div class="app-card p-4 mb-4 bg-white">
+                        <h5 class="h6 fw-bold mb-2"><i class="bi bi-graph-up text-primary me-2"></i> Corporate Demand Indices</h5>
+                        <p class="small text-secondary mb-3">Skills demanded across active campus recruitment drives.</p>
+
+                        <div class="d-flex flex-column gap-3">
+                            {% for sk in top_demanded_skills %}
+                            <div>
+                                <div class="d-flex justify-content-between small fw-semibold mb-1">
+                                    <span>{{ sk.name }}</span>
+                                    <span class="text-primary">{{ sk.industry_demand_index }}/100</span>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar bg-primary" style="width: {{ sk.industry_demand_index }}%"></div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="app-card p-4 bg-white">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <h5 class="h6 fw-bold mb-0"><i class="bi bi-book text-warning me-2"></i> BoS Syllabus Queue</h5>
+                            <a href="{% url 'collaboration_hub' %}" class="small text-primary text-decoration-none">All</a>
+                        </div>
+                        <p class="small text-secondary mb-3">Industry recommendations awaiting curriculum committee review:</p>
+
+                        <div class="d-flex flex-column gap-2">
+                            {% for fb in recent_feedbacks %}
+                            <div class="p-2 border rounded-2 bg-light small">
+                                <div class="fw-bold text-dark">{{ fb.course_name }}</div>
+                                <div class="text-muted small">{{ fb.observed_industry_gap|truncatechars:65 }}</div>
+                                <span class="badge-subtle badge-subtle-warning mt-1">{{ fb.get_status_display }}</span>
+                            </div>
+                            {% empty %}
+                            <div class="small text-muted text-center py-2">No feedback pending.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

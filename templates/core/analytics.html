@@ -29,31 +29,43 @@
     <!-- Summary KPI Cards -->
     <div class="row g-3 mb-4">
         <div class="col-md-3 col-6 animate-fade-up stagger-1">
-            <div class="stat-card stat-card-aligned">
-                <div class="stat-label">Graduating Students</div>
-                <div class="stat-number text-primary" data-count="{{ total_students }}">{{ total_students }}</div>
-                <div class="small text-muted mt-auto pt-2">Total Registered Cohort</div>
+            <div class="stat-card-aligned">
+                <div class="stat-card-top">
+                    <span class="stat-label">Graduating Students</span>
+                    <span class="stat-icon-chip indigo"><i class="bi bi-people"></i></span>
+                </div>
+                <div class="stat-number" data-count="{{ total_students }}">{{ total_students }}</div>
+                <div class="stat-subtext mt-auto pt-1">Total Registered Cohort</div>
             </div>
         </div>
         <div class="col-md-3 col-6 animate-fade-up stagger-2">
-            <div class="stat-card stat-card-aligned">
-                <div class="stat-label">Placed Students</div>
-                <div class="stat-number text-success" data-count="{{ placed_students }}">{{ placed_students }}</div>
-                <div class="small text-muted mt-auto pt-2">With Verified Offers</div>
+            <div class="stat-card-aligned">
+                <div class="stat-card-top">
+                    <span class="stat-label">Placed Students</span>
+                    <span class="stat-icon-chip green"><i class="bi bi-check2-circle"></i></span>
+                </div>
+                <div class="stat-number" data-count="{{ placed_students }}">{{ placed_students }}</div>
+                <div class="stat-subtext mt-auto pt-1">With Verified Offers</div>
             </div>
         </div>
         <div class="col-md-3 col-6 animate-fade-up stagger-3">
-            <div class="stat-card stat-card-aligned">
-                <div class="stat-label">Overall Placement %</div>
-                <div class="stat-number text-info" data-count="{{ placement_rate }}" data-is-pct="true">{{ placement_rate }}%</div>
-                <div class="small text-muted mt-auto pt-2">Above Institutional Target</div>
+            <div class="stat-card-aligned">
+                <div class="stat-card-top">
+                    <span class="stat-label">Placement %</span>
+                    <span class="stat-icon-chip blue"><i class="bi bi-graph-up"></i></span>
+                </div>
+                <div class="stat-number" data-count="{{ placement_rate }}" data-is-pct="true">{{ placement_rate }}%</div>
+                <div class="stat-subtext mt-auto pt-1">Above Institutional Target</div>
             </div>
         </div>
         <div class="col-md-3 col-6 animate-fade-up stagger-4">
-            <div class="stat-card stat-card-aligned">
-                <div class="stat-label">Active Industry MoUs</div>
-                <div class="stat-number text-warning" data-count="{{ mous.count }}">{{ mous.count }}</div>
-                <div class="small text-muted mt-auto pt-2">Formal Institutional Ties</div>
+            <div class="stat-card-aligned">
+                <div class="stat-card-top">
+                    <span class="stat-label">Industry MoUs</span>
+                    <span class="stat-icon-chip amber"><i class="bi bi-building"></i></span>
+                </div>
+                <div class="stat-number" data-count="{{ mous.count }}">{{ mous.count }}</div>
+                <div class="stat-subtext mt-auto pt-1">Formal Institutional Ties</div>
             </div>
         </div>
     </div>
@@ -152,10 +164,10 @@
             datasets: [{
                 label: 'Placement Rate (%)',
                 data: [{% for d in dept_stats %}{{ d.rate }},{% endfor %}],
-                backgroundColor: 'rgba(79, 70, 229, 0.85)',
-                borderColor: '#4f46e5',
+                backgroundColor: '#2563EB',
+                borderColor: '#1D4ED8',
                 borderWidth: 1,
-                borderRadius: 8
+                borderRadius: 6
             }]
         },
         options: {
@@ -188,13 +200,13 @@
                 {
                     label: 'Market Demand Index (0-100)',
                     data: [{% for s in skill_comparison %}{{ s.demand_index }},{% endfor %}],
-                    backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                    backgroundColor: '#0F2A4A',
                     borderRadius: 6
                 },
                 {
                     label: 'Student Avg Proficiency (%)',
                     data: [{% for s in skill_comparison %}{{ s.student_avg_pct }},{% endfor %}],
-                    backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                    backgroundColor: '#0F766E',
                     borderRadius: 6
                 }
             ]

@@ -1,0 +1,99 @@
+<!-- Reusable Role Dashboard Sidebar (Desktop Rail + Mobile Offcanvas Drawer) -->
+<div class="d-lg-none mb-3">
+    <button class="btn btn-outline-secondary btn-sm w-100 justify-content-between" type="button" data-bs-toggle="offcanvas" data-bs-target="#dashboardSidebarDrawer" aria-controls="dashboardSidebarDrawer">
+        <span class="fw-semibold"><i class="bi bi-layout-sidebar me-2 text-primary"></i> Dashboard Menu</span>
+        <i class="bi bi-chevron-right"></i>
+    </button>
+</div>
+
+<div class="offcanvas-lg offcanvas-start" tabindex="-1" id="dashboardSidebarDrawer" aria-labelledby="dashboardSidebarLabel">
+    <div class="offcanvas-header border-bottom d-lg-none">
+        <h5 class="offcanvas-title fw-bold" id="dashboardSidebarLabel">SkillLink Menu</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#dashboardSidebarDrawer" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body p-0 d-block">
+        <div class="dashboard-sidebar-card mb-3">
+            <div class="px-2 pb-2 mb-2 border-bottom">
+                <div class="small fw-bold text-uppercase text-muted tracking-wider" style="font-size: 0.7rem;">Workspace Navigation</div>
+            </div>
+            <nav class="d-flex flex-column gap-1" aria-label="Dashboard navigation">
+                <a href="{% url 'dashboard' %}" class="dashboard-nav-link {% if request.path == '/dashboard/' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2"></i> Overview
+                </a>
+                <a href="{% url 'profile' %}" class="dashboard-nav-link {% if request.path == '/profile/' %}active{% endif %}">
+                    <i class="bi bi-person-circle"></i> Profile Settings
+                </a>
+
+                {% if user_profile.is_student %}
+                <a href="{% url 'my_skills' %}" class="dashboard-nav-link {% if '/skills/my-skills/' in request.path %}active{% endif %}">
+                    <i class="bi bi-award"></i> My Skills &amp; Badges
+                </a>
+                <a href="{% url 'skill_gap_analysis' %}" class="dashboard-nav-link {% if '/skills/gap-analysis/' in request.path %}active{% endif %}">
+                    <i class="bi bi-radar"></i> Skill Gap Radar
+                </a>
+                <a href="{% url 'resume_extractor' %}" class="dashboard-nav-link {% if '/skills/resume-extractor/' in request.path %}active{% endif %}">
+                    <i class="bi bi-file-earmark-code"></i> Resume Extractor
+                </a>
+                <a href="{% url 'opportunity_list' %}" class="dashboard-nav-link {% if request.path == '/internships/' %}active{% endif %}">
+                    <i class="bi bi-briefcase"></i> Browse Roles
+                </a>
+                <a href="{% url 'my_applications' %}" class="dashboard-nav-link {% if '/internships/my-applications/' in request.path %}active{% endif %}">
+                    <i class="bi bi-journal-check"></i> Application Tracker
+                </a>
+                {% elif user_profile.is_recruiter %}
+                <a href="{% url 'post_opportunity' %}" class="dashboard-nav-link {% if '/internships/post/' in request.path %}active{% endif %}">
+                    <i class="bi bi-plus-circle"></i> Post Opportunity
+                </a>
+                <a href="{% url 'manage_applications' %}" class="dashboard-nav-link {% if '/internships/manage-applications/' in request.path %}active{% endif %}">
+                    <i class="bi bi-people"></i> Candidate Pipeline
+                </a>
+                <a href="{% url 'submit_curriculum_feedback' %}" class="dashboard-nav-link {% if '/collaboration/curriculum-feedback/' in request.path %}active{% endif %}">
+                    <i class="bi bi-journal-plus"></i> Syllabus Advisory
+                </a>
+                <a href="{% url 'propose_project' %}" class="dashboard-nav-link {% if '/collaboration/propose-project/' in request.path %}active{% endif %}">
+                    <i class="bi bi-rocket-takeoff"></i> Propose Project
+                </a>
+                <a href="{% url 'collaboration_hub' %}" class="dashboard-nav-link {% if request.path == '/collaboration/' %}active{% endif %}">
+                    <i class="bi bi-building"></i> Collaboration Hub
+                </a>
+                {% else %}
+                <a href="{% url 'analytics' %}" class="dashboard-nav-link {% if '/analytics/' in request.path %}active{% endif %}">
+                    <i class="bi bi-graph-up-arrow"></i> Placement Reports
+                </a>
+                <a href="{% url 'manage_applications' %}" class="dashboard-nav-link {% if '/internships/manage-applications/' in request.path %}active{% endif %}">
+                    <i class="bi bi-list-check"></i> Candidate Stream
+                </a>
+                <a href="{% url 'collaboration_hub' %}" class="dashboard-nav-link {% if request.path == '/collaboration/' %}active{% endif %}">
+                    <i class="bi bi-people"></i> MoUs &amp; Advisory
+                </a>
+                <a href="{% url 'propose_project' %}" class="dashboard-nav-link {% if '/collaboration/propose-project/' in request.path %}active{% endif %}">
+                    <i class="bi bi-rocket-takeoff"></i> Propose R&amp;D Project
+                </a>
+                <a href="{% url 'export_placement_csv' %}" class="dashboard-nav-link">
+                    <i class="bi bi-download"></i> Export CSV Report
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+
+        <!-- Notifications Feed -->
+        <div class="dashboard-sidebar-card">
+            <div class="d-flex align-items-center justify-content-between px-1 pb-2 mb-2 border-bottom">
+                <span class="small fw-bold text-uppercase text-muted tracking-wider" style="font-size: 0.7rem;">
+                    <i class="bi bi-bell me-1 text-primary"></i> Notifications
+                </span>
+                <span class="badge-subtle badge-subtle-primary" style="font-size: 0.65rem;">{{ notifications|length }}</span>
+            </div>
+            <div class="d-flex flex-column gap-2">
+                {% for n in notifications %}
+                <div class="p-2 rounded-2 border {% if n.is_highlight %}bg-light border-primary-subtle{% else %}bg-white{% endif %}">
+                    <div class="fw-semibold text-dark" style="font-size: 0.78rem;">{{ n.title }}</div>
+                    <div class="text-secondary" style="font-size: 0.72rem;">{{ n.detail }}</div>
+                </div>
+                {% empty %}
+                <div class="text-muted small py-2 text-center">You're all caught up.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>

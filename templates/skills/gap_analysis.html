@@ -58,7 +58,7 @@
         <div class="row align-items-center g-4">
             <div class="col-md-3 text-center responsive-col-divider">
                 <div class="small fw-bold text-secondary text-uppercase mb-1">Overall Match Score</div>
-                <div class="display-4 fw-extrabold {% if match_score >= 75 %}text-success{% elif match_score >= 50 %}text-primary{% else %}text-warning{% endif %}">
+                <div class="h1 fw-bold mb-1 {% if match_score >= 75 %}text-success{% elif match_score >= 50 %}text-primary{% else %}text-warning-dark{% endif %}" style="font-variant-numeric: tabular-nums;">
                     {{ match_score }}%
                 </div>
                 <div class="match-badge {% if match_score < 50 %}warning{% elif match_score < 75 %}moderate{% endif %} mt-1">
@@ -176,7 +176,8 @@
     
     if (radarData.labels && radarData.labels.length > 0) {
         const ctx = document.getElementById('skillRadarChart').getContext('2d');
-        new Chart(ctx, {
+        const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+        const radarChart = new Chart(ctx, {
             type: 'radar',
             data: {
                 labels: radarData.labels,
@@ -184,9 +185,9 @@
                     {
                         label: 'Required by Recruiter',
                         data: radarData.required,
-                        borderColor: '#4f46e5',
-                        backgroundColor: 'rgba(79, 70, 229, 0.15)',
-                        pointBackgroundColor: '#4f46e5',
+                        borderColor: '#2563EB',
+                        backgroundColor: 'rgba(37, 99, 235, 0.16)',
+                        pointBackgroundColor: '#2563EB',
                         pointBorderColor: '#fff',
                         pointHoverRadius: 6,
                         borderWidth: 2,
@@ -194,9 +195,9 @@
                     {
                         label: 'Your Current Proficiency',
                         data: radarData.student,
-                        borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.35)',
-                        pointBackgroundColor: '#10b981',
+                        borderColor: '#0F766E',
+                        backgroundColor: 'rgba(15, 118, 110, 0.28)',
+                        pointBackgroundColor: '#0F766E',
                         pointBorderColor: '#fff',
                         pointHoverRadius: 6,
                         borderWidth: 2,
@@ -210,7 +211,8 @@
                     legend: {
                         position: 'top',
                         labels: {
-                            font: { family: "'Plus Jakarta Sans', sans-serif", weight: '600' }
+                            color: isDark() ? '#E2E8F0' : '#0F172A',
+                            font: { family: "'Inter', sans-serif", weight: '600' }
                         }
                     }
                 },
@@ -219,16 +221,24 @@
                         beginAtZero: true,
                         min: 0,
                         max: 5,
-                        ticks: { stepSize: 1, backdropColor: 'transparent' },
-                        grid: { color: 'rgba(226, 232, 240, 0.8)' },
-                        angleLines: { color: 'rgba(226, 232, 240, 0.8)' },
+                        ticks: { stepSize: 1, backdropColor: 'transparent', color: isDark() ? '#94A3B8' : '#64748B' },
+                        grid: { color: 'rgba(148, 163, 184, 0.28)' },
+                        angleLines: { color: 'rgba(148, 163, 184, 0.28)' },
                         pointLabels: {
-                            font: { size: 12, weight: '700', family: "'Plus Jakarta Sans', sans-serif" },
-                            color: '#1e293b'
+                            font: { size: 12, weight: '600', family: "'Inter', sans-serif" },
+                            color: isDark() ? '#F8FAFC' : '#1E293B'
                         }
                     }
                 }
             }
+        });
+
+        window.addEventListener('skilllink-theme-changed', (e) => {
+            const dark = e.detail && e.detail.dark;
+            radarChart.options.plugins.legend.labels.color = dark ? '#E2E8F0' : '#0F172A';
+            radarChart.options.scales.r.ticks.color = dark ? '#94A3B8' : '#64748B';
+            radarChart.options.scales.r.pointLabels.color = dark ? '#F8FAFC' : '#1E293B';
+            radarChart.update();
         });
     }
 </script>

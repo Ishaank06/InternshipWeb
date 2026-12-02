@@ -3,254 +3,308 @@
 {% block title %}Student Dashboard | SkillLink{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <!-- Student Header Banner -->
-    <div class="app-card p-4 mb-4 bg-white animate-fade-up">
-        <div class="row align-items-center g-3">
-            <div class="col-md-8 d-flex align-items-center gap-3">
-                <div class="brand-icon-box" style="width: 60px; height: 60px; font-size: 1.6rem;">
-                    <i class="bi bi-person-badge"></i>
-                </div>
-                <div>
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                        <h4 class="fw-bold mb-0 text-dark">{{ user.get_full_name|default:user.username }}</h4>
-                        <span class="badge-role-pill badge-role-student">Student</span>
-                    </div>
-                    <div class="text-secondary small d-flex flex-wrap align-items-center gap-2">
-                        <span class="meta-chip-item"><i class="bi bi-card-text text-primary"></i> Roll: <strong>{{ profile.roll_number|default:'N/A' }}</strong></span>
-                        <span class="meta-chip-item"><i class="bi bi-mortarboard text-primary"></i> {{ profile.department }}</span>
-                        <span class="meta-chip-item"><i class="bi bi-star-fill text-warning"></i> CGPA: <strong>{{ profile.cgpa }}</strong></span>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4 text-md-end d-flex justify-content-md-end gap-2">
-                <a href="{% url 'my_skills' %}" class="btn btn-outline-primary btn-sm">
-                    <i class="bi bi-plus-circle"></i> Manage Skills
-                </a>
-                <a href="{% url 'skill_gap_analysis' %}" class="btn btn-gradient btn-sm">
-                    <i class="bi bi-radar"></i> Gap Analyzer
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- Animated Metric Cards -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-3 col-6 animate-fade-up stagger-1">
-            <div class="stat-card stat-card-aligned">
-                <div class="stat-label">Mapped Skills</div>
-                <div class="stat-number text-primary" data-count="{{ skill_count }}">{{ skill_count }}</div>
-                <div class="small text-muted mt-auto pt-2">{{ verified_count }} Verified by Faculty</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6 animate-fade-up stagger-2">
-            <div class="stat-card stat-card-aligned">
-                <div class="stat-label">Skill Readiness</div>
-                <div class="stat-number text-success" data-count="{{ readiness_index }}" data-is-pct="true">{{ readiness_index }}%</div>
-                <div class="w-100 mt-auto pt-2">
-                    <div class="progress" style="height: 6px;">
-                        <div class="progress-bar bg-success" style="width: {{ readiness_index }}%"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6 animate-fade-up stagger-3">
-            <div class="stat-card stat-card-aligned">
-                <div class="stat-label">Applications Sent</div>
-                <div class="stat-number text-info" data-count="{{ applied_count }}">{{ applied_count }}</div>
-                <div class="small text-muted mt-auto pt-2">{{ interviews_count }} Interviews Scheduled</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6 animate-fade-up stagger-4">
-            <div class="stat-card stat-card-aligned">
-                <div class="stat-label">Job / Intern Offers</div>
-                <div class="stat-number text-warning" data-count="{{ offers_count }}">{{ offers_count }}</div>
-                <div class="small text-success fw-bold mt-auto pt-2"><i class="bi bi-check-circle-fill"></i> Active Offers</div>
-            </div>
-        </div>
-    </div>
-
+<div class="container dashboard-shell">
     <div class="row g-4">
-        <!-- Main Column: Recommended Opportunities & Application Tracker -->
-        <div class="col-lg-8">
-            <!-- Recommended Opportunities Matching Skills -->
-            <div class="app-card p-4 mb-4 bg-white animate-fade-up">
-                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="bg-primary-subtle text-primary p-2 rounded-2">
-                            <i class="bi bi-bullseye"></i>
-                        </span>
-                        <h5 class="fw-bold mb-0">Recommended for Your Skill Profile</h5>
-                    </div>
-                    <a href="{% url 'opportunity_list' %}" class="small text-primary text-decoration-none fw-semibold">
-                        Explore All <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-
-                <div class="d-flex flex-column gap-3">
-                    {% for rec in recommendations %}
-                    <div class="p-3 border rounded-3 bg-light d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-                        <div class="flex-grow-1">
-                            <div class="d-flex align-items-center gap-2 mb-1">
-                                <span class="badge-subtle {% if rec.opportunity.opportunity_type == 'INTERNSHIP' %}badge-subtle-primary{% else %}badge-subtle-success{% endif %}">
-                                    {{ rec.opportunity.get_opportunity_type_display }}
-                                </span>
-                                <span class="badge-subtle badge-subtle-neutral">{{ rec.opportunity.work_mode }}</span>
-                                <span class="small text-muted"><i class="bi bi-geo-alt"></i> {{ rec.opportunity.location }}</span>
-                            </div>
-
-                            <h6 class="fw-bold mb-1">
-                                <a href="{% url 'opportunity_detail' rec.opportunity.id %}" class="text-dark text-decoration-none">
-                                    {{ rec.opportunity.title }}
-                                </a>
-                            </h6>
-
-                            <div class="small text-secondary mb-2">
-                                <i class="bi bi-building"></i> {{ rec.opportunity.company.company_name|default:rec.opportunity.company.user.username }}
-                                <span class="mx-2">•</span>
-                                <strong class="text-success">{{ rec.opportunity.stipend_salary }}</strong>
-                            </div>
-
-                            <div class="small d-flex flex-wrap gap-2">
-                                <span class="text-success fw-semibold"><i class="bi bi-check-circle-fill"></i> {{ rec.matching_count }} matching skills</span>
-                                {% if rec.missing_count > 0 %}
-                                <span class="text-warning-dark fw-semibold"><i class="bi bi-exclamation-triangle-fill"></i> {{ rec.missing_count }} gap skills</span>
-                                {% endif %}
-                            </div>
-                        </div>
-
-                        <div class="text-md-end d-flex flex-md-column align-items-center align-items-md-end justify-content-between">
-                            <div class="match-badge mb-md-2">
-                                <i class="bi bi-lightning-charge-fill"></i> {{ rec.match_score }}% Match
-                            </div>
-                            {% if rec.has_applied %}
-                                <span class="badge bg-secondary"><i class="bi bi-check2"></i> Applied</span>
-                            {% else %}
-                                <a href="{% url 'opportunity_detail' rec.opportunity.id %}" class="btn btn-sm btn-primary">
-                                    View & Apply
-                                </a>
-                            {% endif %}
-                        </div>
-                    </div>
-                    {% empty %}
-                    <p class="text-muted text-center py-4">No active opportunities found. Check back soon!</p>
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- Active Applications Tracker Table -->
-            <div class="app-card p-4 bg-white animate-fade-up stagger-2">
-                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="bg-primary-subtle text-primary p-2 rounded-2">
-                            <i class="bi bi-clock-history"></i>
-                        </span>
-                        <h5 class="fw-bold mb-0">Application Tracker & Schedules</h5>
-                    </div>
-                    <a href="{% url 'my_applications' %}" class="small text-primary text-decoration-none fw-semibold">
-                        View All <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table-modern">
-                        <thead>
-                            <tr>
-                                <th>Role & Company</th>
-                                <th>Match Score</th>
-                                <th>Status</th>
-                                <th>Interview / Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for app in applications %}
-                            <tr>
-                                <td>
-                                    <strong>{{ app.opportunity.title }}</strong><br>
-                                    <span class="text-muted small">{{ app.opportunity.company.company_name }}</span>
-                                </td>
-                                <td>
-                                    <span class="match-badge" style="font-size: 0.72rem; padding: 0.25rem 0.6rem;">
-                                        <i class="bi bi-lightning-charge-fill"></i> {{ app.match_score }}%
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="badge-subtle {% if app.status == 'OFFERED' %}badge-subtle-success{% elif app.status == 'INTERVIEW_SCHEDULED' %}badge-subtle-primary{% elif app.status == 'SHORTLISTED' %}badge-subtle-warning{% else %}badge-subtle-neutral{% endif %}">
-                                        {{ app.get_status_display }}
-                                    </span>
-                                </td>
-                                <td>
-                                    {% if app.interview_link %}
-                                        <a href="{{ app.interview_link }}" target="_blank" class="btn btn-sm btn-danger py-1 px-2" style="font-size: 0.75rem;">
-                                            <i class="bi bi-camera-video"></i> Join Video
-                                        </a>
-                                    {% elif app.status == 'OFFERED' %}
-                                        <span class="text-success fw-bold small"><i class="bi bi-award-fill"></i> Offer Letter</span>
-                                    {% else %}
-                                        <span class="text-muted small">In Review</span>
-                                    {% endif %}
-                                </td>
-                            </tr>
-                            {% empty %}
-                            <tr>
-                                <td colspan="4" class="text-center text-muted py-4">You haven't submitted any applications yet.</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+        <!-- Left Sidebar (Drawer on Mobile) -->
+        <div class="col-lg-3">
+            {% include 'partials/dashboard_sidebar.html' %}
         </div>
 
-        <!-- Sidebar: Skill Matrix & Extractor Tool -->
-        <div class="col-lg-4">
-            <!-- Skill Matrix Summary Card -->
-            <div class="app-card p-4 mb-4 bg-white animate-fade-up">
-                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
-                    <h5 class="fw-bold mb-0">My Skill Competencies</h5>
-                    <a href="{% url 'my_skills' %}" class="small text-primary text-decoration-none fw-semibold">Manage</a>
-                </div>
-
-                <div class="d-flex flex-column gap-3 mb-4">
-                    {% for ss in student_skills %}
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-1 small">
-                            <span class="fw-semibold text-dark">
-                                {{ ss.skill.name }}
-                                {% if ss.is_verified %}
-                                <i class="bi bi-patch-check-fill text-primary" title="Verified by TPO"></i>
-                                {% endif %}
-                            </span>
-                            <span class="text-muted fw-bold">{{ ss.proficiency }}/5</span>
+        <!-- Main Workspace -->
+        <div class="col-lg-9">
+            <!-- Student Header Banner + Profile Completion -->
+            <div class="app-card p-3 p-md-4 mb-4 bg-white animate-fade-up">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-7 d-flex align-items-center gap-3">
+                        <div class="brand-icon-box icon-teal" style="width: 48px; height: 48px; font-size: 1.35rem;">
+                            <i class="bi bi-person-badge"></i>
                         </div>
-                        <div class="progress" style="height: 6px;">
-                            <div class="progress-bar {% if ss.proficiency >= 4 %}bg-success{% elif ss.proficiency == 3 %}bg-primary{% else %}bg-warning{% endif %}" style="width: {% widthratio ss.proficiency 5 100 %}%"></div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                <h4 class="h5 fw-bold mb-0 text-dark">{{ user.get_full_name|default:user.username }}</h4>
+                                <span class="badge-role-pill badge-role-student">Student</span>
+                            </div>
+                            <div class="text-secondary small d-flex flex-wrap align-items-center gap-2">
+                                <span class="meta-chip-item"><i class="bi bi-card-text text-primary"></i> Roll: <strong>{{ profile.roll_number|default:'N/A' }}</strong></span>
+                                <span class="meta-chip-item"><i class="bi bi-mortarboard text-primary"></i> {{ profile.department }}</span>
+                                <span class="meta-chip-item"><i class="bi bi-star-fill text-warning"></i> CGPA: <strong>{{ profile.cgpa }}</strong></span>
+                            </div>
                         </div>
                     </div>
-                    {% empty %}
-                    <p class="text-muted small text-center py-3">No skills added yet.</p>
-                    {% endfor %}
-                </div>
-
-                <div class="d-grid gap-2">
-                    <a href="{% url 'resume_extractor' %}" class="btn btn-outline-success btn-sm">
-                        <i class="bi bi-file-earmark-code"></i> Auto-Extract from Resume
-                    </a>
-                    <a href="{% url 'skill_gap_analysis' %}" class="btn btn-outline-primary btn-sm">
-                        <i class="bi bi-radar"></i> Run Radar Diagnostic
-                    </a>
+                    <div class="col-md-5">
+                        <div class="p-2 px-3 rounded-3 bg-light border mb-2">
+                            <div class="d-flex justify-content-between align-items-center small mb-1">
+                                <span class="fw-semibold text-dark">Profile Completion</span>
+                                <span class="fw-bold text-teal">{{ profile_completion }}%</span>
+                            </div>
+                            <div class="progress" style="height: 6px;">
+                                <div class="progress-bar" style="width: {{ profile_completion }}%; background: var(--brand-teal);"></div>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-md-end gap-2">
+                            <a href="{% url 'my_skills' %}" class="btn btn-outline-secondary btn-sm flex-grow-1 flex-md-grow-0">
+                                <i class="bi bi-plus-circle"></i> Skills
+                            </a>
+                            <a href="{% url 'skill_gap_analysis' %}" class="btn btn-primary btn-sm flex-grow-1 flex-md-grow-0">
+                                <i class="bi bi-radar"></i> Gap Analyzer
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- TPO Advisory Note -->
-            <div class="app-card-static p-3 bg-light rounded-3 border">
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <i class="bi bi-info-circle-fill text-primary"></i>
-                    <span class="small fw-bold text-dark">TPO Advisory</span>
+            <!-- Summary Metric Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-6 animate-fade-up stagger-1">
+                    <div class="stat-card-aligned">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Mapped Skills</span>
+                            <span class="stat-icon-chip blue"><i class="bi bi-award"></i></span>
+                        </div>
+                        <div class="stat-number" data-count="{{ skill_count }}">{{ skill_count }}</div>
+                        <div class="stat-subtext mt-auto pt-1">{{ verified_count }} Faculty Verified</div>
+                    </div>
                 </div>
-                <p class="small text-secondary mb-0">
-                    Students with at least 3 faculty-verified skill certifications rank on average 40% higher in recruiter shortlisting filters.
-                </p>
+                <div class="col-md-3 col-6 animate-fade-up stagger-2">
+                    <div class="stat-card-aligned">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Readiness</span>
+                            <span class="stat-icon-chip teal"><i class="bi bi-speedometer2"></i></span>
+                        </div>
+                        <div class="stat-number" data-count="{{ readiness_index }}" data-is-pct="true">{{ readiness_index }}%</div>
+                        <div class="w-100 mt-auto pt-2">
+                            <div class="progress" style="height: 5px;">
+                                <div class="progress-bar" style="width: {{ readiness_index }}%; background: var(--brand-teal);"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 animate-fade-up stagger-3">
+                    <div class="stat-card-aligned">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Applications</span>
+                            <span class="stat-icon-chip navy"><i class="bi bi-send"></i></span>
+                        </div>
+                        <div class="stat-number" data-count="{{ applied_count }}">{{ applied_count }}</div>
+                        <div class="stat-subtext mt-auto pt-1">{{ interviews_count }} Interviews Scheduled</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 animate-fade-up stagger-4">
+                    <div class="stat-card-aligned">
+                        <div class="stat-card-top">
+                            <span class="stat-label">Offers</span>
+                            <span class="stat-icon-chip amber"><i class="bi bi-check2-circle"></i></span>
+                        </div>
+                        <div class="stat-number" data-count="{{ offers_count }}">{{ offers_count }}</div>
+                        <div class="stat-subtext text-teal fw-semibold mt-auto pt-1"><i class="bi bi-check-circle-fill"></i> Active Offers</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pending Actions Checklist -->
+            {% if pending_actions %}
+            <div class="app-card p-3 p-md-4 mb-4 bg-white animate-fade-up">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <h5 class="h6 fw-bold mb-0"><i class="bi bi-check2-square text-primary me-2"></i> Pending Actions</h5>
+                    <span class="badge-subtle badge-subtle-warning">{{ pending_actions|length }} Action(s)</span>
+                </div>
+                <div class="row g-2">
+                    {% for act in pending_actions %}
+                    <div class="col-md-4">
+                        <div class="p-3 border rounded-3 bg-light h-100 d-flex flex-column justify-content-between">
+                            <div class="mb-2">
+                                <div class="fw-semibold small text-dark mb-1"><i class="bi {{ act.icon }} text-primary me-1"></i> {{ act.title }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ act.subtitle }}</div>
+                            </div>
+                            <a href="{% url act.url_name %}" class="btn btn-sm btn-outline-primary align-self-start">{{ act.cta }}</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="row g-4">
+                <!-- Recommended Roles & Applications -->
+                <div class="col-xl-8">
+                    <!-- Recommended Opportunities -->
+                    <div class="app-card p-4 mb-4 bg-white">
+                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="stat-icon-chip blue"><i class="bi bi-bullseye"></i></span>
+                                <h5 class="h6 fw-bold mb-0">Recommended Roles for Your Skill Profile</h5>
+                            </div>
+                            <a href="{% url 'opportunity_list' %}" class="small text-primary text-decoration-none fw-semibold">
+                                Explore All <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="d-flex flex-column gap-3">
+                            {% for rec in recommendations %}
+                            <div class="p-3 border rounded-3 bg-light d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                        <span class="badge-subtle {% if rec.opportunity.opportunity_type == 'INTERNSHIP' %}badge-subtle-primary{% else %}badge-subtle-teal{% endif %}">
+                                            {{ rec.opportunity.get_opportunity_type_display }}
+                                        </span>
+                                        <span class="badge-subtle badge-subtle-neutral">{{ rec.opportunity.work_mode }}</span>
+                                        <span class="small text-muted"><i class="bi bi-geo-alt"></i> {{ rec.opportunity.location }}</span>
+                                    </div>
+
+                                    <h6 class="fw-bold mb-1">
+                                        <a href="{% url 'opportunity_detail' rec.opportunity.id %}" class="text-dark text-decoration-none">
+                                            {{ rec.opportunity.title }}
+                                        </a>
+                                    </h6>
+
+                                    <div class="small text-secondary mb-2">
+                                        <i class="bi bi-building"></i> {{ rec.opportunity.company.company_name|default:rec.opportunity.company.user.username }}
+                                        <span class="mx-2">&bull;</span>
+                                        <strong class="text-teal">{{ rec.opportunity.stipend_salary }}</strong>
+                                    </div>
+
+                                    <div class="small d-flex flex-wrap gap-2">
+                                        <span class="text-teal fw-semibold">
+                                            <i class="bi bi-check-circle-fill"></i> {{ rec.matching_count }} matched{% if rec.matching_names %} ({{ rec.matching_names|join:", " }}){% endif %}
+                                        </span>
+                                        {% if rec.missing_count > 0 %}
+                                        <span class="text-warning-dark fw-semibold">
+                                            <i class="bi bi-exclamation-triangle-fill"></i> {{ rec.missing_count }} gap{% if rec.missing_names %} ({{ rec.missing_names|join:", " }}){% endif %}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="text-md-end d-flex flex-md-column align-items-center align-items-md-end justify-content-between">
+                                    <div class="match-badge mb-md-2">
+                                        <i class="bi bi-lightning-charge-fill"></i> {{ rec.match_score }}% Match
+                                    </div>
+                                    {% if rec.has_applied %}
+                                        <span class="badge-subtle badge-subtle-neutral"><i class="bi bi-check2"></i> Applied</span>
+                                    {% else %}
+                                        <a href="{% url 'opportunity_detail' rec.opportunity.id %}" class="btn btn-sm btn-primary">
+                                            View &amp; Apply
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted text-center py-4 mb-0">No active opportunities found. Check back soon!</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Active Applications Tracker -->
+                    <div class="app-card p-4 bg-white">
+                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="stat-icon-chip navy"><i class="bi bi-clock-history"></i></span>
+                                <h5 class="h6 fw-bold mb-0">Application Tracker &amp; Schedules</h5>
+                            </div>
+                            <a href="{% url 'my_applications' %}" class="small text-primary text-decoration-none fw-semibold">
+                                View All <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table-modern">
+                                <thead>
+                                    <tr>
+                                        <th>Role &amp; Company</th>
+                                        <th>Match</th>
+                                        <th>Status</th>
+                                        <th>Schedule / Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for app in applications %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ app.opportunity.title }}</strong><br>
+                                            <span class="text-muted small">{{ app.opportunity.company.company_name }}</span>
+                                        </td>
+                                        <td>
+                                            <span class="match-badge">
+                                                <i class="bi bi-lightning-charge-fill"></i> {{ app.match_score }}%
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge-subtle {% if app.status == 'OFFERED' %}badge-subtle-teal{% elif app.status == 'INTERVIEW_SCHEDULED' %}badge-subtle-primary{% elif app.status == 'SHORTLISTED' %}badge-subtle-warning{% elif app.status == 'REJECTED' %}badge-subtle-danger{% else %}badge-subtle-neutral{% endif %}">
+                                                {{ app.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if app.interview_link %}
+                                                <a href="{{ app.interview_link }}" target="_blank" class="btn btn-sm btn-danger py-1 px-2" style="font-size: 0.75rem;">
+                                                    <i class="bi bi-camera-video"></i> Join Video
+                                                </a>
+                                            {% elif app.status == 'OFFERED' %}
+                                                <span class="text-teal fw-bold small"><i class="bi bi-award-fill"></i> Offer Letter</span>
+                                            {% else %}
+                                                <span class="text-muted small">In Review</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">You haven't submitted any applications yet.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Skill Matrix Column -->
+                <div class="col-xl-4">
+                    <div class="app-card p-4 mb-4 bg-white">
+                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                            <h5 class="h6 fw-bold mb-0">My Skill Competencies</h5>
+                            <a href="{% url 'my_skills' %}" class="small text-primary text-decoration-none fw-semibold">Manage</a>
+                        </div>
+
+                        <div class="d-flex flex-column gap-3 mb-4">
+                            {% for ss in student_skills %}
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-1 small">
+                                    <span class="fw-semibold text-dark">
+                                        {{ ss.skill.name }}
+                                        {% if ss.is_verified %}
+                                        <i class="bi bi-patch-check-fill text-teal" title="Faculty Verified"></i>
+                                        {% endif %}
+                                    </span>
+                                    <span class="text-muted fw-bold">{{ ss.proficiency }}/5</span>
+                                </div>
+                                <div class="progress" style="height: 6px;">
+                                    <div class="progress-bar {% if ss.proficiency >= 4 %}bg-success{% elif ss.proficiency == 3 %}bg-primary{% else %}bg-warning{% endif %}" style="width: {% widthratio ss.proficiency 5 100 %}%"></div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <p class="text-muted small text-center py-3">No skills added yet.</p>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'resume_extractor' %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-file-earmark-code"></i> Auto-Extract from Resume
+                            </a>
+                            <a href="{% url 'skill_gap_analysis' %}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-radar"></i> Run Radar Diagnostic
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="app-card-static p-3 bg-light border">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-info-circle-fill text-primary"></i>
+                            <span class="small fw-bold text-dark">TPO Advisory</span>
+                        </div>
+                        <p class="small text-secondary mb-0">
+                            Students with at least 3 faculty-verified skill certifications stand out in recruiter shortlisting filters.
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

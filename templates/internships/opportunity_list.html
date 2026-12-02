@@ -22,32 +22,34 @@
     <!-- Filter & Search Bar Card -->
     <div class="app-card p-3 mb-4 bg-white animate-fade-up stagger-1">
         <form method="get" class="row g-2 align-items-center">
-            <div class="col-md-5">
+            <div class="col-12 col-lg-5">
                 <div class="input-group">
                     <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
                     <input type="text" name="q" value="{{ query|default:'' }}" class="form-control border-start-0" placeholder="Search by role title, company, skills...">
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-6 col-lg-2">
                 <select name="type" class="form-select">
-                    <option value="">All Opportunity Types</option>
+                    <option value="">All Types</option>
                     <option value="INTERNSHIP" {% if selected_type == 'INTERNSHIP' %}selected{% endif %}>Internships</option>
-                    <option value="PLACEMENT" {% if selected_type == 'PLACEMENT' %}selected{% endif %}>Campus Placements</option>
-                    <option value="RESEARCH_INTERN" {% if selected_type == 'RESEARCH_INTERN' %}selected{% endif %}>Research Internships</option>
+                    <option value="PLACEMENT" {% if selected_type == 'PLACEMENT' %}selected{% endif %}>Placements</option>
+                    <option value="RESEARCH_INTERN" {% if selected_type == 'RESEARCH_INTERN' %}selected{% endif %}>Research</option>
                 </select>
             </div>
-            <div class="col-md-2">
+            <div class="col-6 col-lg-2">
                 <select name="mode" class="form-select">
-                    <option value="">All Work Modes</option>
+                    <option value="">All Modes</option>
                     <option value="HYBRID" {% if selected_mode == 'HYBRID' %}selected{% endif %}>Hybrid</option>
                     <option value="REMOTE" {% if selected_mode == 'REMOTE' %}selected{% endif %}>Remote</option>
                     <option value="ON_SITE" {% if selected_mode == 'ON_SITE' %}selected{% endif %}>On-Site</option>
                 </select>
             </div>
-            <div class="col-md-2 d-flex gap-2">
-                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            <div class="col-12 col-lg-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-funnel"></i> Filter
+                </button>
                 {% if query or selected_type or selected_mode %}
-                <a href="{% url 'opportunity_list' %}" class="btn btn-outline-secondary">Reset</a>
+                <a href="{% url 'opportunity_list' %}" class="btn btn-outline-secondary text-nowrap">Reset</a>
                 {% endif %}
             </div>
         </form>

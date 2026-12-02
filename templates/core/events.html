@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Events, Workshops & Campus Drives | SkillLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h1 class="h3 fw-bold mb-0">Campus Events, Workshops &amp; Drives</h1>
+                <span class="badge-subtle badge-subtle-neutral">Demo Schedule</span>
+            </div>
+            <p class="text-secondary small mb-0">Hackathons, industry guest lectures, technical labs, and scheduled placement drives.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'events' %}" class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+            <a href="?category=Workshop" class="btn btn-sm {% if selected_category == 'Workshop' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Workshops</a>
+            <a href="?category=Hackathon" class="btn btn-sm {% if selected_category == 'Hackathon' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Hackathons</a>
+            <a href="?category=Guest Lecture" class="btn btn-sm {% if selected_category == 'Guest Lecture' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Guest Lectures</a>
+            <a href="?category=Campus Drive" class="btn btn-sm {% if selected_category == 'Campus Drive' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Campus Drives</a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        {% for ev in events %}
+        <div class="col-md-6">
+            <div class="app-card p-4 h-100 equal-card-container">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge-subtle {{ ev.badge_class }}">{{ ev.category }}</span>
+                        <span class="small text-muted fw-medium">{{ ev.date }}</span>
+                    </div>
+                    <h5 class="fw-bold mb-2">{{ ev.title }}</h5>
+                    <p class="small text-secondary mb-3">{{ ev.description }}</p>
+                </div>
+                <div class="pt-3 border-top d-flex flex-wrap justify-content-between gap-2 small text-muted">
+                    <span><i class="bi bi-clock me-1 text-primary"></i> {{ ev.time }}</span>
+                    <span><i class="bi bi-geo-alt me-1 text-teal"></i> {{ ev.mode }}</span>
+                    <span><i class="bi bi-building me-1"></i> {{ ev.host }}</span>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="app-card p-5 text-center text-muted">No events match the selected category.</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if collab_projects %}
+    <div class="app-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+            <h5 class="h6 fw-bold mb-0"><i class="bi bi-rocket-takeoff text-primary me-2"></i> Active Industry-Sponsored Challenges</h5>
+            <a href="{% url 'collaboration_hub' %}" class="small fw-semibold text-primary text-decoration-none">Open Hub <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="row g-3">
+            {% for p in collab_projects %}
+            <div class="col-md-6">
+                <div class="p-3 border rounded-3 bg-light h-100">
+                    <span class="badge-subtle badge-subtle-primary mb-1">{{ p.get_project_type_display }}</span>
+                    <h6 class="fw-bold mb-1">{{ p.title }}</h6>
+                    <div class="small text-secondary">{{ p.industry_partner.company_name|default:p.industry_partner.user.username }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

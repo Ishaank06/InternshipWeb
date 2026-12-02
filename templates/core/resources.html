@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Resources & Guides | SkillLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mb-4">
+        <span class="badge-subtle badge-subtle-teal text-uppercase mb-2">Portal Guides &amp; Rubrics</span>
+        <h1 class="h3 fw-bold mb-1">Resources for Students, Recruiters &amp; Placement Cells</h1>
+        <p class="text-secondary small mb-0">Documentation on the 1&ndash;5 proficiency rubric, skill gap radar analysis, and accreditation reporting.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="app-card p-4 h-100 equal-card-container">
+                <div>
+                    <div class="brand-icon-box mb-3"><i class="bi bi-person-badge"></i></div>
+                    <h5 class="h6 fw-bold mb-2">Student Skill &amp; Resume Guide</h5>
+                    <p class="small text-secondary mb-3">How to accurately self-assess proficiency (Levels 1&ndash;5), attach verifiable credentials, and use the Resume Extractor.</p>
+                </div>
+                <a href="{% url 'my_skills' %}" class="small fw-semibold text-primary text-decoration-none">Manage My Skills <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="app-card p-4 h-100 equal-card-container">
+                <div>
+                    <div class="brand-icon-box icon-teal mb-3"><i class="bi bi-building"></i></div>
+                    <h5 class="h6 fw-bold mb-2">Recruiter Role Benchmarking</h5>
+                    <p class="small text-secondary mb-3">Best practices for defining mandatory vs. preferred skill thresholds so the match engine surfaces ready talent.</p>
+                </div>
+                <a href="{% url 'opportunity_list' %}" class="small fw-semibold text-teal text-decoration-none">View Live Roles <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="app-card p-4 h-100 equal-card-container">
+                <div>
+                    <div class="brand-icon-box icon-navy mb-3"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+                    <h5 class="h6 fw-bold mb-2">NAAC / NBA Audit Playbook</h5>
+                    <p class="small text-secondary mb-3">Export branch-level placement records, corporate MoU logs, and Board of Studies syllabus feedback reports.</p>
+                </div>
+                <a href="{% url 'analytics' %}" class="small fw-semibold text-navy text-decoration-none">Open TPO Analytics <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-card p-4">
+        <h5 class="h6 fw-bold mb-3 pb-2 border-bottom">1&ndash;5 Competency Proficiency Rubric</h5>
+        <div class="table-responsive">
+            <table class="table-modern">
+                <thead>
+                    <tr>
+                        <th>Level</th>
+                        <th>Title</th>
+                        <th>Expected Evidence</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Level 1</strong></td><td>Beginner</td><td>Conceptual understanding from coursework or introductory tutorials.</td></tr>
+                    <tr><td><strong>Level 2</strong></td><td>Elementary</td><td>Built small academic exercises or guided lab implementations.</td></tr>
+                    <tr><td><strong>Level 3</strong></td><td>Intermediate</td><td>Hands-on practical project experience with real data or APIs.</td></tr>
+                    <tr><td><strong>Level 4</strong></td><td>Advanced</td><td>Production-grade implementation, testing, and debugging proficiency.</td></tr>
+                    <tr><td><strong>Level 5</strong></td><td>Expert</td><td>System architecture, optimization, and mentorship mastery.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

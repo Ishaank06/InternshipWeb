@@ -1,4 +1,5 @@
 def user_profile_context(request):
-    if request.user.is_authenticated and hasattr(request.user, 'profile'):
-        return {'user_profile': request.user.profile}
+    user = getattr(request, 'user', None)
+    if user and user.is_authenticated and hasattr(user, 'profile'):
+        return {'user_profile': user.profile}
     return {'user_profile': None}

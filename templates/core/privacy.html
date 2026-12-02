@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy Policy | SkillLink{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="app-card p-4 p-md-5">
+                <span class="badge-subtle badge-subtle-primary mb-2">Privacy &amp; Consent</span>
+                <h1 class="h3 fw-bold mb-3">Privacy Policy</h1>
+                <p class="small text-secondary mb-4">Last updated: December 2026</p>
+
+                <h2 class="h6 fw-bold mb-2">1. Information Collected</h2>
+                <p class="small text-secondary mb-3">
+                    SkillLink collects academic profile details (name, roll number, department, CGPA), skill proficiency ratings, certification links, and job application records strictly to enable skill mapping and placement coordination.
+                </p>
+
+                <h2 class="h6 fw-bold mb-2">2. Controlled Student Data Sharing</h2>
+                <p class="small text-secondary mb-3">
+                    Student profiles and resumes are shared only with verified recruiters when a student applies to an opportunity or opts into institutional placement drives overseen by the Training &amp; Placement Office.
+                </p>
+
+                <h2 class="h6 fw-bold mb-2">3. Account Control &amp; Data Deletion</h2>
+                <p class="small text-secondary mb-0">
+                    Users can update or remove self-reported skills and links from their profile at any time, or request complete account deletion through the Placement &amp; Administration Office via the <a href="{% url 'contact' %}">Contact page</a>.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

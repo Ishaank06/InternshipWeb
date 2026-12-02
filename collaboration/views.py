@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from core.models import UserProfile
 from .models import CollaborationProject, CurriculumFeedback, IndustryMoU
 from .forms import CollaborationProjectForm, CurriculumFeedbackForm
 
@@ -34,6 +35,9 @@ def propose_project(request):
                 project.faculty_mentor = profile
                 # Assign default industry partner if faculty proposed
                 first_rec = UserProfile.objects.filter(role='RECRUITER').first()
+                if not first_rec:
+                    messages.error(request, "At least one industry partner account is required before proposing a joint project.")
+                    return render(request, 'collaboration/propose_project.html', {'form': form})
                 project.industry_partner = first_rec
             project.save()
             messages.success(request, f"Collaboration Project '{project.title}' proposed successfully!")

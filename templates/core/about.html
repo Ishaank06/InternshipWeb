@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}About the Portal | SkillLink{% endblock %}
+
+{% block content %}
+<section class="hero-wrapper py-5">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <span class="badge-subtle badge-subtle-primary text-uppercase mb-2">About SkillLink</span>
+                <h1 class="h2 fw-bold mb-3">A Skill-Centric Bridge Between Universities &amp; Industry</h1>
+                <p class="text-secondary mb-0">
+                    SkillLink transforms campus hiring from keyword-based resume screening into transparent competency mapping. Students, corporate recruiters, placement officers, and faculty collaborate on a shared 1&ndash;5 skill standard.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="app-card p-4 h-100">
+                    <h4 class="h5 fw-bold mb-3"><i class="bi bi-calculator text-primary me-2"></i> Skill Matching Formula</h4>
+                    <p class="small text-secondary mb-3">
+                        Every student skill is stored on a 1&ndash;5 proficiency scale. Each opportunity defines required skills with target minimum levels. The match score computes the share of required competency levels a student meets, capped at 100% per skill.
+                    </p>
+                    <div class="p-3 rounded-3 bg-light border small">
+                        <code class="text-navy fw-semibold">score = 100 * sum(weight * min(student_level / required_level, 1)) / sum(weight)</code>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="app-card p-4 h-100">
+                    <h4 class="h5 fw-bold mb-3"><i class="bi bi-people text-teal me-2"></i> Five Stakeholder Roles</h4>
+                    <ul class="list-unstyled small text-secondary d-flex flex-column gap-2 mb-0">
+                        <li><strong class="text-dark">Student:</strong> Builds skill profile, sees gap diagnostics, applies to matched roles.</li>
+                        <li><strong class="text-dark">Company / Recruiter:</strong> Posts roles &amp; projects, ranks matched candidates, manages hiring.</li>
+                        <li><strong class="text-dark">Placement Officer (TPO):</strong> Verifies cohorts, moderates drives, exports NAAC/NBA reports.</li>
+                        <li><strong class="text-dark">Faculty:</strong> Validates badges, mentors capstone teams, reviews syllabus feedback.</li>
+                        <li><strong class="text-dark">Admin:</strong> Approves organizations, curates the master skill catalog, oversees governance.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

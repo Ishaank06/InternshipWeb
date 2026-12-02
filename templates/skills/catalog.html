@@ -24,15 +24,21 @@
 
     <!-- Search Bar -->
     <div class="app-card p-3 mb-4 bg-white animate-fade-up stagger-1">
-        <form method="get" class="d-flex gap-2">
-            <div class="input-group">
-                <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
-                <input type="text" name="q" value="{{ query|default:'' }}" class="form-control border-start-0" placeholder="Search competencies (e.g. Python, Docker, React, Machine Learning, Kubernetes)...">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-12 col-sm-8 col-lg-9">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="q" value="{{ query|default:'' }}" class="form-control border-start-0" placeholder="Search competencies (e.g. Python, Docker, React, Machine Learning, Kubernetes)...">
+                </div>
             </div>
-            <button type="submit" class="btn btn-primary px-4">Search</button>
-            {% if query %}
-            <a href="{% url 'skills_catalog' %}" class="btn btn-outline-secondary">Reset</a>
-            {% endif %}
+            <div class="col-12 col-sm-4 col-lg-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-search"></i> Search
+                </button>
+                {% if query %}
+                <a href="{% url 'skills_catalog' %}" class="btn btn-outline-secondary text-nowrap">Reset</a>
+                {% endif %}
+            </div>
         </form>
     </div>
 

@@ -17,6 +17,22 @@
 
                 <form method="post">
                     {% csrf_token %}
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger alert-premium alert-permanent d-block mb-3">
+                        <div class="fw-semibold mb-1"><i class="bi bi-exclamation-circle-fill me-1"></i> Please correct the following:</div>
+                        <ul class="mb-0 ps-3 small">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
                     
                     <div class="mb-3">
                         <label class="form-label">I am registering as:</label>
@@ -44,13 +60,13 @@
                         {{ form.email }}
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Academic Stream / Department (For Students)</label>
+                    <div class="mb-3" id="studentDeptField">
+                        <label class="form-label">Academic Stream / Department</label>
                         {{ form.department }}
                     </div>
 
-                    <div class="mb-3">
-                        <label class="form-label">Enterprise / Company Name (For Recruiters)</label>
+                    <div class="mb-3" id="recruiterCompanyField">
+                        <label class="form-label">Enterprise / Company Name</label>
                         {{ form.company_name }}
                     </div>
 
@@ -81,4 +97,24 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const roleSelect = document.getElementById('id_role');
+    const deptGroup = document.getElementById('studentDeptField');
+    const compGroup = document.getElementById('recruiterCompanyField');
+    if (!roleSelect || !deptGroup || !compGroup) return;
+
+    const syncFields = () => {
+        const isRecruiter = roleSelect.value === 'RECRUITER';
+        deptGroup.style.display = isRecruiter ? 'none' : '';
+        compGroup.style.display = isRecruiter ? '' : 'none';
+    };
+
+    roleSelect.addEventListener('change', syncFields);
+    syncFields();
+});
+</script>
 {% endblock %}
