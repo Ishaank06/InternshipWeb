@@ -266,6 +266,30 @@
                         </div>
                     </div>
 
+                    <div class="app-card p-4 mb-4 bg-white">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <h5 class="h6 fw-bold mb-0"><i class="bi bi-patch-check text-teal me-2"></i> Skill Verification Queue</h5>
+                            <span class="badge-subtle badge-subtle-primary">{{ unverified_skills|length }} Pending</span>
+                        </div>
+                        <p class="small text-secondary mb-3">Verify student skill claims and certifications:</p>
+
+                        <div class="d-flex flex-column gap-2">
+                            {% for ss in unverified_skills %}
+                            <div class="p-2 border rounded-2 bg-light d-flex justify-content-between align-items-center gap-2 small">
+                                <div style="min-width: 0;">
+                                    <div class="fw-semibold text-dark text-truncate">{{ ss.student.user.get_full_name|default:ss.student.user.username }}</div>
+                                    <div class="text-muted text-truncate">{{ ss.skill.name }} (Lvl {{ ss.proficiency }}/5){% if ss.certificate_name %} &bull; {{ ss.certificate_name }}{% endif %}</div>
+                                </div>
+                                <a href="{% url 'verify_student_skill' ss.id %}" class="btn btn-sm btn-outline-primary text-nowrap">
+                                    <i class="bi bi-check2"></i> Verify
+                                </a>
+                            </div>
+                            {% empty %}
+                            <div class="small text-muted text-center py-2">All student skills verified.</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
                     <div class="app-card p-4 bg-white">
                         <div class="d-flex align-items-center justify-content-between mb-2">
                             <h5 class="h6 fw-bold mb-0"><i class="bi bi-book text-warning me-2"></i> BoS Syllabus Queue</h5>

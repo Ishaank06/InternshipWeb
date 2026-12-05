@@ -398,6 +398,7 @@ def tpo_dashboard(request, profile):
     top_demanded_skills = Skill.objects.all().order_by('-industry_demand_index')[:6]
     recent_feedbacks = CurriculumFeedback.objects.all().order_by('-created_at')[:5]
     recent_applications = Application.objects.all().select_related('student', 'student__user', 'opportunity', 'opportunity__company').order_by('-applied_at')[:6]
+    unverified_skills = StudentSkill.objects.filter(is_verified=False).select_related('student', 'student__user', 'skill').order_by('-last_updated')[:6]
 
     # Department skill gap heatmap data
     departments = [
@@ -455,6 +456,7 @@ def tpo_dashboard(request, profile):
         'top_demanded_skills': top_demanded_skills,
         'recent_feedbacks': recent_feedbacks,
         'recent_applications': recent_applications,
+        'unverified_skills': unverified_skills,
         'heatmap_skills': heatmap_skills,
         'dept_skill_heatmap': dept_skill_heatmap,
         'pending_actions': pending_actions,

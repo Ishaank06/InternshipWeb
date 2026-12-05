@@ -8,7 +8,7 @@
         <!-- Main Job Description Column -->
         <div class="col-lg-8 animate-fade-up">
             <div class="app-card p-4 p-md-5 bg-white mb-4">
-                <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3 mb-3">
                     <div>
                         <span class="badge-subtle {% if opp.opportunity_type == 'INTERNSHIP' %}badge-subtle-primary{% else %}badge-subtle-success{% endif %} mb-2">
                             {{ opp.get_opportunity_type_display }}
@@ -16,13 +16,13 @@
                         <h3 class="fw-bold tracking-tight text-dark mb-1">{{ opp.title }}</h3>
                         <div class="text-secondary small">
                             <i class="bi bi-building text-primary"></i> <strong>{{ opp.company.company_name|default:opp.company.user.username }}</strong>
-                            <span class="mx-2">•</span>
+                            <span class="mx-2">&bull;</span>
                             <i class="bi bi-geo-alt text-primary"></i> {{ opp.location }} ({{ opp.get_work_mode_display }})
                         </div>
                     </div>
 
                     {% if match_score is not None %}
-                    <div class="text-end">
+                    <div class="text-sm-end flex-shrink-0">
                         <div class="match-badge fs-6">
                             <i class="bi bi-lightning-charge-fill"></i> {{ match_score }}% Match
                         </div>

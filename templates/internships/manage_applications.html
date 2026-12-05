@@ -49,6 +49,9 @@
         <a href="?status=OFFERED" class="badge-subtle {% if status_filter == 'OFFERED' %}badge-subtle-primary{% else %}badge-subtle-neutral{% endif %} text-decoration-none">
             Offered / Selected
         </a>
+        <a href="?status=REJECTED" class="badge-subtle {% if status_filter == 'REJECTED' %}badge-subtle-primary{% else %}badge-subtle-neutral{% endif %} text-decoration-none">
+            Not Selected
+        </a>
     </div>
 
     <!-- Applications Table Card -->
@@ -131,6 +134,11 @@
                                                 <option value="OFFERED" {% if app.status == 'OFFERED' %}selected{% endif %}>Offer Extended / Selected</option>
                                                 <option value="REJECTED" {% if app.status == 'REJECTED' %}selected{% endif %}>Not Selected</option>
                                             </select>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">Interview Date &amp; Time (Optional):</label>
+                                            <input type="datetime-local" name="interview_date" value="{% if app.interview_date %}{{ app.interview_date|date:'Y-m-d\\TH:i' }}{% endif %}" class="form-control">
                                         </div>
 
                                         <div class="mb-3">

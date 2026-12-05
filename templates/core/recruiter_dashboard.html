@@ -108,68 +108,69 @@
             </div>
             {% endif %}
 
-            <div class="row g-4">
-                <!-- Candidate Pipeline & Active Drives -->
-                <div class="col-xl-8">
-                    <div class="app-card p-4 mb-4 bg-white">
-                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="stat-icon-chip blue"><i class="bi bi-people"></i></span>
-                                <h5 class="h6 fw-bold mb-0">Candidate Application Pipeline</h5>
-                            </div>
-                            <a href="{% url 'manage_applications' %}" class="small text-primary text-decoration-none fw-semibold">
-                                Open Full Manager <i class="bi bi-arrow-right"></i>
-                            </a>
-                        </div>
-
-                        <div class="table-responsive">
-                            <table class="table-modern">
-                                <thead>
-                                    <tr>
-                                        <th>Candidate</th>
-                                        <th>Role</th>
-                                        <th>Match</th>
-                                        <th>CGPA</th>
-                                        <th>Status</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for app in recent_applications %}
-                                    <tr>
-                                        <td>
-                                            <strong>{{ app.student.user.get_full_name|default:app.student.user.username }}</strong><br>
-                                            <span class="text-muted small">{{ app.student.department }} ({{ app.student.roll_number }})</span>
-                                        </td>
-                                        <td>{{ app.opportunity.title }}</td>
-                                        <td>
-                                            <span class="match-badge">
-                                                <i class="bi bi-lightning-charge-fill"></i> {{ app.match_score }}%
-                                            </span>
-                                        </td>
-                                        <td><strong>{{ app.student.cgpa }}</strong></td>
-                                        <td>
-                                            <span class="badge-subtle {% if app.status == 'OFFERED' %}badge-subtle-teal{% elif app.status == 'INTERVIEW_SCHEDULED' %}badge-subtle-primary{% elif app.status == 'SHORTLISTED' %}badge-subtle-warning{% else %}badge-subtle-neutral{% endif %}">
-                                                {{ app.get_status_display }}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <a href="{% url 'manage_applications_opp' app.opportunity.id %}" class="btn btn-sm btn-outline-primary py-1 px-2" style="font-size: 0.75rem;">
-                                                Review
-                                            </a>
-                                        </td>
-                                    </tr>
-                                    {% empty %}
-                                    <tr>
-                                        <td colspan="6" class="text-center text-muted py-4">No applications received yet.</td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
+            <!-- Full-Width Candidate Pipeline Table (No horizontal squeeze) -->
+            <div class="app-card p-4 mb-4 bg-white">
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="stat-icon-chip blue"><i class="bi bi-people"></i></span>
+                        <h5 class="h6 fw-bold mb-0">Candidate Application Pipeline</h5>
                     </div>
+                    <a href="{% url 'manage_applications' %}" class="small text-primary text-decoration-none fw-semibold">
+                        Open Full Manager <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
 
-                    <div class="app-card p-4 bg-white">
+                <div class="table-responsive">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Role</th>
+                                <th>Match</th>
+                                <th>CGPA</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in recent_applications %}
+                            <tr>
+                                <td>
+                                    <strong>{{ app.student.user.get_full_name|default:app.student.user.username }}</strong><br>
+                                    <span class="text-muted small">{{ app.student.department }} ({{ app.student.roll_number }})</span>
+                                </td>
+                                <td>{{ app.opportunity.title }}</td>
+                                <td>
+                                    <span class="match-badge text-nowrap">
+                                        <i class="bi bi-lightning-charge-fill"></i> {{ app.match_score }}%
+                                    </span>
+                                </td>
+                                <td><strong>{{ app.student.cgpa }}</strong></td>
+                                <td>
+                                    <span class="badge-subtle {% if app.status == 'OFFERED' %}badge-subtle-teal{% elif app.status == 'INTERVIEW_SCHEDULED' %}badge-subtle-primary{% elif app.status == 'SHORTLISTED' %}badge-subtle-warning{% elif app.status == 'REJECTED' %}badge-subtle-danger{% else %}badge-subtle-neutral{% endif %}">
+                                        {{ app.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'manage_applications_opp' app.opportunity.id %}" class="btn btn-sm btn-outline-primary text-nowrap">
+                                        Review
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No applications received yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Active Recruitment Drives -->
+                <div class="col-xl-7">
+                    <div class="app-card p-4 h-100 bg-white">
                         <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="stat-icon-chip navy"><i class="bi bi-briefcase"></i></span>
@@ -207,7 +208,7 @@
                 </div>
 
                 <!-- Curriculum Feedback & Capstone Proposals -->
-                <div class="col-xl-4">
+                <div class="col-xl-5">
                     <div class="app-card p-4 mb-4 bg-white">
                         <h5 class="h6 fw-bold mb-2"><i class="bi bi-lightbulb-fill text-warning me-2"></i> Curriculum Co-Design</h5>
                         <p class="small text-secondary mb-3">

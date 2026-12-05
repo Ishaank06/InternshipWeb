@@ -1,0 +1,340 @@
+================================================================================
+SKILLLINK — ACADEMIA-INDUSTRY COLLABORATION PORTAL
+Complete Technical & Functional Documentation
+================================================================================
+
+1. OVERVIEW
+--------------------------------------------------------------------------------
+SkillLink is a full-stack Django 6.1 web application built for Academia-Industry
+collaboration, student skill mapping, internship/job discovery, campus
+placement management, and curriculum co-design.
+
+Instead of functioning only as a static job board, SkillLink centers around
+structured competency mapping (1 to 5 proficiency levels) so students can see
+exact skill compatibility scores and skill gaps before applying, and recruiters
+can rank candidates objectively by verified skill match.
+
+
+2. TECHNOLOGY STACK
+--------------------------------------------------------------------------------
+- Backend Framework : Django 6.1 (Python)
+- Database          : SQLite3 (db.sqlite3)
+- Frontend Framework: Bootstrap 5.3.3 + Bootstrap Icons 1.11.3
+- Data Visualization: Chart.js (Radar chart, Bar charts, Demand Telemetry)
+- Fonts             : Plus Jakarta Sans (Headings) & Inter (Body text)
+- Custom Theme      : static/css/theme.css & static/js/theme.js
+- Architecture      : 4 modular Django apps inside portal_project:
+                      1) core          (auth, profiles, public pages, dashboards, analytics)
+                      2) skills        (taxonomy, student skills, gap radar, resume extractor)
+                      3) internships   (opportunities, skill thresholds, applications)
+                      4) collaboration (joint projects, syllabus feedback, corporate MoUs)
+
+
+3. PROJECT DIRECTORY STRUCTURE
+--------------------------------------------------------------------------------
+ca33/
+├── manage.py                       # Django CLI entry point
+├── db.sqlite3                      # SQLite database (with seeded demo data)
+├── requirements.txt                # Project Python dependencies
+├── portal_project/
+│   ├── settings.py                 # Django settings, apps, static/template config
+│   └── urls.py                     # Root URL dispatcher + custom handler404
+├── core/
+│   ├── models.py                   # UserProfile (role & profile metadata)
+│   ├── forms.py                    # UserRegistrationForm, UserProfileUpdateForm
+│   ├── views.py                    # Public views, auth, role dashboards, analytics, CSV export
+│   ├── urls.py                     # Core & public page routes
+│   ├── context_processors.py       # Injects `user_profile` globally into templates
+│   └── tests.py                    # Core unit tests (home, match score, application flow)
+├── skills/
+│   ├── models.py                   # SkillCategory, Skill, StudentSkill
+│   ├── forms.py                    # AddStudentSkillForm
+│   ├── views.py                    # Catalog, my skills, gap radar, resume extractor, verify
+│   └── urls.py                     # /skills/... routes
+├── internships/
+│   ├── models.py                   # Opportunity, OpportunitySkillRequirement, Application
+│   ├── forms.py                    # OpportunityForm, ApplicationForm, ApplicationReviewForm
+│   ├── views.py                    # Listings, detail, post, apply, manage, TPO approval
+│   └── urls.py                     # /internships/... routes
+├── collaboration/
+│   ├── models.py                   # CollaborationProject, CurriculumFeedback, IndustryMoU
+│   ├── forms.py                    # CollaborationProjectForm, CurriculumFeedbackForm
+│   ├── views.py                    # Hub, propose project, syllabus feedback, BoS updates
+│   └── urls.py                     # /collaboration/... routes
+├── static/
+│   ├── css/theme.css               # Design tokens, Navy/Blue/Teal palette, Dark Mode, layout
+│   └── js/theme.js                 # Theme toggle, sticky navbar, tabs, counters, form UX
+└── templates/
+    ├── base.html                   # Master layout (sticky navbar, flash alerts, footer)
+    ├── 404.html                    # Custom 404 error page
+    ├── partials/
+    │   └── dashboard_sidebar.html  # Reusable desktop sidebar + mobile offcanvas drawer
+    ├── core/                       # Home, About, Events, Resources, Contact, Legal, Auth, Dashboards
+    ├── skills/                     # Catalog, My Skills, Gap Analysis, Resume Extractor
+    ├── internships/                # Opportunity List, Detail, Post, My Apps, Manage Apps
+    └── collaboration/              # Hub, Propose Project, Curriculum Feedback
+
+
+4. USER ROLES & AUTHENTICATION
+--------------------------------------------------------------------------------
+Defined in core/models.py (`UserProfile.ROLE_CHOICES`):
+
+1) STUDENT ('Student')
+   - Builds academic profile (roll number, department, graduation year, CGPA,
+     resume/GitHub/LinkedIn links).
+   - Maps technical skills (1-5), extracts skills from resume text, inspects
+     radar gap diagnostics, applies to opportunities, and tracks interviews.
+
+2) RECRUITER ('Industry Recruiter / Partner')
+   - Maintains corporate profile (company name, sector, designation, website).
+   - Posts internships, full-time placements, and research internships with
+     skill requirements.
+   - Reviews ranked applicants, schedules video interviews, updates hiring
+     statuses, proposes joint projects, and submits syllabus feedback.
+
+3) FACULTY_TPO ('Faculty / TPO Coordinator')
+   - Also granted to Django superusers (`self.user.is_superuser`).
+   - Reviews and approves/rejects pending job drives (`tpo_approve_opportunity`).
+   - Verifies student skill credentials (`verify_student_skill`).
+   - Inspects department skill readiness heatmaps, NAAC/NBA analytics, MoUs,
+     and exports placement data to CSV (`export_placement_csv`).
+   - Reviews corporate curriculum feedback for Board of Studies decisions.
+
+4) ADMIN ('Institution Administrator')
+   - Full system governance and moderation via Django Admin (/admin/) and TPO views.
+
+Security & Signup Rules:
+- Public registration (/register/) uses `UserRegistrationForm`, which only allows
+  choosing `STUDENT` or `RECRUITER` (never `FACULTY_TPO` or `ADMIN`).
+- Pre-selected role query support: `/register/?role=STUDENT` or `?role=RECRUITER`.
+- All role-restricted views enforce `@login_required` plus server-side checks.
+
+Seeded Demo Accounts (1-Click Login on / and /login/):
+- Student      : `student_rohan` (password: `student123`)
+- Student      : `student_priya`
+- Recruiter    : `google_recruiter` (password: `pass123`)
+- TPO Head     : `prof_sharma` (password: `tpo123`)
+- Admin        : `admin` (password: `admin123`)
+
+
+5. DATABASE MODELS & RELATIONSHIPS
+--------------------------------------------------------------------------------
+[App: core]
+- UserProfile (1-to-1 with django.contrib.auth.models.User)
+  Fields: role, phone, bio, avatar_url,
+          Student fields (roll_number, department, graduation_year, cgpa,
+          resume_link, github_link, linkedin_link),
+          Recruiter fields (company_name, company_website, company_sector,
+          designation, company_address, company_logo),
+          Faculty/TPO fields (employee_id, faculty_department).
+
+[App: skills]
+- SkillCategory: name (unique), icon (Bootstrap icon class), description.
+- Skill: name (unique), category (FK -> SkillCategory), description,
+         is_trending (bool), industry_demand_index (1-100).
+- StudentSkill: student (FK -> UserProfile), skill (FK -> Skill),
+                proficiency (1-5), certificate_name, certificate_url,
+                is_verified (bool), verified_by (FK -> UserProfile).
+                Constraint: unique_together = ('student', 'skill').
+
+[App: internships]
+- Opportunity: company (FK -> UserProfile), title,
+               opportunity_type (INTERNSHIP / PLACEMENT / RESEARCH_INTERN),
+               work_mode (HYBRID / REMOTE / ON_SITE), location, stipend_salary,
+               duration, openings, min_cgpa, department_eligibility,
+               description, responsibilities, perks, deadline,
+               status (PENDING / APPROVED / CLOSED).
+- OpportunitySkillRequirement: opportunity (FK -> Opportunity), skill (FK -> Skill),
+                               min_proficiency (1-5), is_mandatory (bool).
+                               Constraint: unique_together = ('opportunity', 'skill').
+- Application: opportunity (FK -> Opportunity), student (FK -> UserProfile),
+               applied_at, match_score (int), cover_letter, portfolio_url,
+               status (APPLIED / UNDER_REVIEW / SHORTLISTED / INTERVIEW_SCHEDULED /
+               OFFERED / REJECTED), interview_date, interview_link, recruiter_notes.
+               Constraint: unique_together = ('opportunity', 'student') — prevents
+               duplicate applications to the same opportunity.
+
+[App: collaboration]
+- CollaborationProject: title, industry_partner (FK -> UserProfile),
+                        faculty_mentor (FK -> UserProfile),
+                        project_type (CAPSTONE / INDUSTRY_RND / HACKATHON / CONSULTANCY),
+                        description, expected_outcomes, stipend_grant,
+                        team_size_limit, status (PROPOSED / IN_PROGRESS / COMPLETED),
+                        start_date, deadline.
+- CurriculumFeedback: industry_partner (FK -> UserProfile), course_name, department,
+                      observed_industry_gap, proposed_technologies, academic_response,
+                      status (PENDING_REVIEW / ACCEPTED / UNDER_EVALUATION / DECLINED).
+- IndustryMoU: company_name, contact_person, email, signing_date, valid_upto,
+               focus_areas, is_active (bool).
+
+
+6. SKILL MATCHING ENGINE & RESUME EXTRACTOR
+--------------------------------------------------------------------------------
+A. Skill Match Formula (`Opportunity.calculate_student_match(student_profile)`):
+   - Fetches all `OpportunitySkillRequirement` rows for the opportunity.
+   - If the opportunity has no required skills, returns 100% with empty match/gap lists.
+   - Otherwise:
+     * `total_req_points = sum(req.min_proficiency)`
+     * For each required skill, looks up the student's proficiency (0 if missing).
+     * Caps contribution per skill at the required bar:
+       `capped_prof = min(student_prof, req.min_proficiency)`
+     * Sums `capped_prof` across all required skills as `student_points`.
+     * `match_percent = min(int((student_points / total_req_points) * 100), 100)`
+   - Categorizes each requirement into:
+     * `matching_skills` (where `student_prof >= req.min_proficiency`)
+     * `missing_skills`  (where `student_prof < req.min_proficiency`, with `diff`)
+
+B. Radar Gap Analyzer (`/skills/gap-analysis/`):
+   - Lets students pick any approved opportunity from a dropdown.
+   - Displays the Overall Match Score, Matching Strengths, Identified Skill Gaps
+     (with level differences and study recommendations), and a Chart.js Radar
+     chart comparing `Required by Recruiter` vs. `Your Current Proficiency`.
+
+C. Automated Resume Skill Extractor (`/skills/resume-extractor/`):
+   - Accepts pasted resume text, project bios, or summaries.
+   - Uses Python `re` whole-word regex matching (`\b` + skill name + `\b`) plus
+     built-in shorthand synonyms (`k8s` -> Kubernetes, `ml` -> Machine Learning).
+   - Flags skills already on the student's profile vs. new detected skills.
+   - Allows selecting detected skills, choosing a default proficiency (Level 2-4),
+     and bulk-saving them via `StudentSkill.objects.get_or_create`.
+
+
+7. ALL WEBSITE ROUTES & FUNCTIONALITY BY PAGE
+--------------------------------------------------------------------------------
+[Public Pages]
+- GET /                         : Home Page (`core.views.home`)
+  * Sticky navbar with Opportunities, For Students, For Industry, For Colleges,
+    Events, Skills, Hub, Dark Mode toggle, and Auth buttons.
+  * Internship & Trending Jobs Hero with live keyword/type search bar, quick
+    filter pills, Role CTAs, 1-Click Demo Login strip, and live "Trending
+    Openings Right Now" card linking directly to apply.
+  * Live Database Statistics (Open Internships & Jobs, Hiring Companies,
+    Registered Students, Offers & Placements).
+  * Featured Internships, Trending Jobs & Live Collaboration Projects.
+  * Role-tabbed "How It Works" (Student, Company/Recruiter, Placement Officer, Faculty).
+  * Key Platform Features grid.
+  * Skills in Demand horizontal bar chart (Chart.js powered by DB telemetry).
+  * Upcoming Workshops, Hackathons & Campus Drives (Demo Schedule).
+  * Conditional Trust Strip & Testimonials (hidden when empty until consented data exists).
+  * FAQ Accordion & Final Call to Action banner.
+
+- GET /about/                   : About page explaining SkillLink architecture,
+                                  matching formula, and the user roles.
+- GET /events/                  : Filterable Campus Events (Workshop, Hackathon,
+                                  Guest Lecture, Campus Drive) + active joint projects.
+- GET /resources/               : Guides for students, recruiters, and TPOs plus the
+                                  1-5 Competency Proficiency Rubric table.
+- GET/POST /contact/            : Contact form with validation and Placement Cell info.
+- GET /privacy/                 : Privacy & student data-sharing policy.
+- GET /terms/                   : Portal governance & terms of use.
+- GET /skills/                  : Public Skill Taxonomy catalog grouped by domain
+                                  with keyword search (`?q=...`) and demand indices.
+- GET /internships/             : Public Opportunities Directory with search (`q`),
+                                  type filter (`INTERNSHIP`, `PLACEMENT`, `RESEARCH_INTERN`),
+                                  work mode filter (`HYBRID`, `REMOTE`, `ON_SITE`),
+                                  and live match badges for logged-in students.
+- GET /internships/<pk>/        : Opportunity Detail page showing specs (stipend,
+                                  duration, min CGPA, deadline, eligibility), required
+                                  skills table with student's current match status,
+                                  application form, and company overview.
+- GET /collaboration/           : Academia-Industry Collaboration Hub displaying
+                                  Active Corporate MoUs, Sponsored Capstone Challenges,
+                                  and Board of Studies Syllabus Advisory entries.
+- Custom 404                    : Branded 404 error page (`templates/404.html`).
+
+[Authentication & Profile]
+- GET/POST /login/              : Standard login + 1-click Demo User login buttons.
+- GET/POST /register/           : Student/Recruiter signup with automatic dynamic
+                                  field switching (Department vs. Company Name) and
+                                  validation error reporting.
+- GET /logout/                  : Logs user out and redirects to Home.
+- GET/POST /profile/            : Role-specific profile editor (Personal info +
+                                  Student links/CGPA OR Recruiter company details OR
+                                  TPO employee details).
+
+[Student Dashboard & Features]
+- GET /dashboard/ (Student)     :
+  * Reusable left sidebar (collapses to mobile Offcanvas drawer) + Notifications.
+  * Profile Completion progress bar computed from profile fields & skill count.
+  * 4 KPI cards (Mapped Skills, Skill Readiness %, Applications, Active Offers).
+  * Pending Actions checklist (missing skills, missing resume, top role match).
+  * Recommended Roles sorted by match score, showing matched & gap skill reasons.
+  * Application Tracker & Schedules table + My Skill Competencies sidebar.
+- GET /skills/my-skills/        : Manage skills, view proficiency bars & Verified badges.
+- POST /skills/add-skill/       : Add or update a `StudentSkill` (resets verification).
+- GET /skills/delete-skill/<pk>/: Remove a skill from student profile.
+- GET /skills/gap-analysis/     : Interactive Radar chart & gap remediation view.
+- GET/POST /skills/resume-extractor/: Regex skill extractor from pasted text.
+- POST /internships/<pk>/apply/ : Submit application (prevents duplicates, saves match score).
+- GET /internships/my-applications/: Full student application tracker with interview
+                                     join links and recruiter notes.
+
+[Company / Recruiter Dashboard & Features]
+- GET /dashboard/ (Recruiter)   :
+  * Left sidebar drawer + Notifications (recent applicants & match scores).
+  * 4 KPI cards (Active Postings, Applicants, Interviews, Offers Extended).
+  * Pending Actions (newly submitted candidates to review / posting prompts).
+  * Candidate Application Pipeline table + Active Recruitment Drives list +
+    Curriculum Co-Design & Capstone Challenge quick panels.
+- GET/POST /internships/post/   : Create a new opportunity and check multiple
+                                  skills with custom proficiency (1-5) and mandatory flags.
+- GET /internships/manage-applications/ (and /<opportunity_id>/):
+  * Filter by Opportunity tab and Application Status (`APPLIED`, `SHORTLISTED`,
+    `INTERVIEW_SCHEDULED`, `OFFERED`), sorted by `-match_score`.
+  * Bootstrap Modal per candidate to view cover note, change status, attach
+    video interview link, and add evaluation remarks (`update_application_status`).
+- GET/POST /collaboration/curriculum-feedback/: Submit syllabus improvement proposals.
+- GET/POST /collaboration/propose-project/: Propose a joint Capstone/R&D project.
+
+[Faculty / TPO Dashboard & Features]
+- GET /dashboard/ (Faculty/TPO) :
+  * Left sidebar drawer + Notifications feed.
+  * 4 KPI cards (Eligible Cohort, Placement Rate %, Placed Students, Active MoUs).
+  * Pending Governance Actions (pending drive approvals, pending BoS reviews).
+  * Department Skill Readiness Heatmap (CSE, IT, ECE average proficiency across top skills).
+  * Pending Drive Approvals (`tpo_approve_opportunity`: Approve or Reject/Close).
+  * Campus Recruitment Audit Stream + Corporate Demand Indices + BoS Syllabus Queue.
+- GET /analytics/               : NAAC/NBA Accreditation Analytics dashboard with
+                                  Department Placement Rate chart, Corporate Demand vs.
+                                  Student Skill Level comparison chart, Active MoUs table,
+                                  and Print / PDF support.
+- GET /analytics/export-csv/    : Downloads `placement_accreditation_report.csv`.
+- POST /skills/verify-skill/<pk>/: Marks a `StudentSkill` as Faculty Verified.
+- POST /collaboration/curriculum-feedback/<pk>/update/: Modal action for Faculty/TPO
+                                  to update Board of Studies status & meeting notes.
+
+
+8. FRONTEND UI/UX & JAVASCRIPT BEHAVIOUR
+--------------------------------------------------------------------------------
+- Theme & Dark Mode (`static/css/theme.css` + `static/js/theme.js` + `base.html`):
+  * Colour system: Navy (#0F2A4A), Blue (#2563EB), Teal (#0F766E), Canvas (#F8FAFC).
+  * Light/Dark toggle buttons in desktop & mobile navbar persist `skilllink-theme`
+    in `localStorage`, sync `data-theme="dark"` and Bootstrap `data-bs-theme="dark"`,
+    use a pre-paint inline `<head>` script to avoid flicker, and fire
+    `skilllink-theme-changed` so Chart.js charts re-color ticks and legends live.
+- Interactive UX Helpers (`static/js/theme.js`):
+  * Sticky navbar elevation on scroll (`initNavbarScroll`).
+  * Auto-scrolling and auto-activating role tabs when visiting `#for-students`,
+    `#for-industry`, `#for-colleges`, or `#for-faculty` (`initRoleHowItWorksLinks`).
+  * Automatic eye-icon password visibility toggles (`initPasswordToggles`).
+  * Auto-dismissing flash alerts after 5.5 seconds (`initAlertAutoDismiss`).
+  * Reduced-motion-safe metric counters (`initAnimatedCounters`).
+  * Smart submit loading state (`initSubmitButtonLoading`): applies only on POST forms,
+    targets the exact `event.submitter` button (keeping named button values intact),
+    and restores original button labels on browser back navigation (`pageshow`).
+
+
+9. RUNNING & TESTING THE APPLICATION
+--------------------------------------------------------------------------------
+- System Check:
+  python3 manage.py check
+
+- Run Automated Test Suite (tests home page, skill match math, and apply flow):
+  python3 manage.py test
+
+- Start Local Development Server:
+  python3 manage.py runserver 0.0.0.0:8080
+
+- Open in Browser:
+  http://localhost:8080/
+================================================================================

@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from .models import Opportunity, OpportunitySkillRequirement, Application
 from .forms import OpportunityForm, ApplicationForm, ApplicationReviewForm
 from skills.models import Skill, StudentSkill
@@ -207,22 +209,30 @@ def update_application_status(request, pk):
         return redirect('dashboard')
 
     app = get_object_or_404(Application, pk=pk)
+    if profile.is_recruiter and app.opportunity.company != profile:
+        messages.error(request, "You can only review applications for your own company's opportunities.")
+        return redirect('dashboard')
+
     if request.method == 'POST':
         new_status = request.POST.get('status')
         interview_link = request.POST.get('interview_link', '')
-        interview_date = request.POST.get('interview_date')
+        interview_date_raw = request.POST.get('interview_date')
         notes = request.POST.get('recruiter_notes', '')
 
         if new_status:
             app.status = new_status
         app.interview_link = interview_link
-        if interview_date:
-            app.interview_date = interview_date
+        if interview_date_raw:
+            parsed_dt = parse_datetime(interview_date_raw)
+            if parsed_dt is not None:
+                if timezone.is_naive(parsed_dt):
+                    parsed_dt = timezone.make_aware(parsed_dt)
+                app.interview_date = parsed_dt
         app.recruiter_notes = notes
         app.save()
 
-        messages.success(request, f"Updated application status for {app.student.user.get_full_name()} to '{app.get_status_display()}'")
-    return redirect('manage_applications', opportunity_id=app.opportunity.id)
+        messages.success(request, f"Updated application status for {app.student.user.get_full_name() or app.student.user.username} to '{app.get_status_display()}'")
+    return redirect('manage_applications_opp', opportunity_id=app.opportunity.id)
 
 
 @login_required

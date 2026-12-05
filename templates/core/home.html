@@ -23,7 +23,7 @@
                 </p>
 
                 <!-- Direct Job / Internship Search Bar -->
-                <form method="get" action="{% url 'opportunity_list' %}" class="app-card p-2 mb-3 bg-white" style="max-width: 620px;">
+                <form method="get" action="{% url 'opportunity_list' %}" class="app-card hero-search-card p-2 mb-3 bg-white" style="max-width: 620px;">
                     <div class="row g-2 align-items-stretch">
                         <div class="col-12 col-sm-6">
                             <div class="input-group h-100">
@@ -252,7 +252,7 @@
                             </span>
                             <span class="text-muted small fw-medium">{{ opp.work_mode }}</span>
                         </div>
-                        <h6 class="fw-bold mb-1 line-clamp-1">
+                        <h6 class="fw-bold mb-1 line-clamp-1" style="min-height: 1.3em;">
                             <a href="{% url 'opportunity_detail' opp.id %}" class="text-dark text-decoration-none">{{ opp.title }}</a>
                         </h6>
                         <div class="small text-secondary mb-2 line-clamp-1">
@@ -261,7 +261,7 @@
                         <div class="fw-semibold text-teal small mb-2">
                             <i class="bi bi-cash-stack me-1" aria-hidden="true"></i> {{ opp.stipend_salary }}
                         </div>
-                        <p class="small text-muted line-clamp-2 mb-3">{{ opp.description }}</p>
+                        <p class="small text-muted line-clamp-2 mb-3" style="min-height: 2.8em;">{{ opp.description }}</p>
                     </div>
                     <div class="pt-3 border-top d-flex justify-content-between align-items-center">
                         <span class="small text-muted text-truncate me-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ opp.location|truncatechars:14 }}</span>

@@ -175,14 +175,14 @@
                                     </div>
                                 </div>
 
-                                <div class="text-md-end d-flex flex-md-column align-items-center align-items-md-end justify-content-between">
-                                    <div class="match-badge mb-md-2">
+                                <div class="text-md-end d-flex flex-md-column align-items-center align-items-md-end justify-content-between flex-shrink-0 gap-2">
+                                    <div class="match-badge text-nowrap mb-md-1">
                                         <i class="bi bi-lightning-charge-fill"></i> {{ rec.match_score }}% Match
                                     </div>
                                     {% if rec.has_applied %}
-                                        <span class="badge-subtle badge-subtle-neutral"><i class="bi bi-check2"></i> Applied</span>
+                                        <span class="badge-subtle badge-subtle-neutral text-nowrap"><i class="bi bi-check2"></i> Applied</span>
                                     {% else %}
-                                        <a href="{% url 'opportunity_detail' rec.opportunity.id %}" class="btn btn-sm btn-primary">
+                                        <a href="{% url 'opportunity_detail' rec.opportunity.id %}" class="btn btn-sm btn-primary text-nowrap">
                                             View &amp; Apply
                                         </a>
                                     {% endif %}
@@ -191,67 +191,6 @@
                             {% empty %}
                             <p class="text-muted text-center py-4 mb-0">No active opportunities found. Check back soon!</p>
                             {% endfor %}
-                        </div>
-                    </div>
-
-                    <!-- Active Applications Tracker -->
-                    <div class="app-card p-4 bg-white">
-                        <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="stat-icon-chip navy"><i class="bi bi-clock-history"></i></span>
-                                <h5 class="h6 fw-bold mb-0">Application Tracker &amp; Schedules</h5>
-                            </div>
-                            <a href="{% url 'my_applications' %}" class="small text-primary text-decoration-none fw-semibold">
-                                View All <i class="bi bi-arrow-right"></i>
-                            </a>
-                        </div>
-
-                        <div class="table-responsive">
-                            <table class="table-modern">
-                                <thead>
-                                    <tr>
-                                        <th>Role &amp; Company</th>
-                                        <th>Match</th>
-                                        <th>Status</th>
-                                        <th>Schedule / Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for app in applications %}
-                                    <tr>
-                                        <td>
-                                            <strong>{{ app.opportunity.title }}</strong><br>
-                                            <span class="text-muted small">{{ app.opportunity.company.company_name }}</span>
-                                        </td>
-                                        <td>
-                                            <span class="match-badge">
-                                                <i class="bi bi-lightning-charge-fill"></i> {{ app.match_score }}%
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <span class="badge-subtle {% if app.status == 'OFFERED' %}badge-subtle-teal{% elif app.status == 'INTERVIEW_SCHEDULED' %}badge-subtle-primary{% elif app.status == 'SHORTLISTED' %}badge-subtle-warning{% elif app.status == 'REJECTED' %}badge-subtle-danger{% else %}badge-subtle-neutral{% endif %}">
-                                                {{ app.get_status_display }}
-                                            </span>
-                                        </td>
-                                        <td>
-                                            {% if app.interview_link %}
-                                                <a href="{{ app.interview_link }}" target="_blank" class="btn btn-sm btn-danger py-1 px-2" style="font-size: 0.75rem;">
-                                                    <i class="bi bi-camera-video"></i> Join Video
-                                                </a>
-                                            {% elif app.status == 'OFFERED' %}
-                                                <span class="text-teal fw-bold small"><i class="bi bi-award-fill"></i> Offer Letter</span>
-                                            {% else %}
-                                                <span class="text-muted small">In Review</span>
-                                            {% endif %}
-                                        </td>
-                                    </tr>
-                                    {% empty %}
-                                    <tr>
-                                        <td colspan="4" class="text-center text-muted py-4">You haven't submitted any applications yet.</td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
                         </div>
                     </div>
                 </div>
@@ -304,6 +243,67 @@
                             Students with at least 3 faculty-verified skill certifications stand out in recruiter shortlisting filters.
                         </p>
                     </div>
+                </div>
+            </div>
+
+            <!-- Full-Width Active Applications Tracker -->
+            <div class="app-card p-4 mt-4 bg-white">
+                <div class="d-flex align-items-center justify-content-between mb-3 border-bottom pb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="stat-icon-chip navy"><i class="bi bi-clock-history"></i></span>
+                        <h5 class="h6 fw-bold mb-0">Application Tracker &amp; Schedules</h5>
+                    </div>
+                    <a href="{% url 'my_applications' %}" class="small text-primary text-decoration-none fw-semibold">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>Role &amp; Company</th>
+                                <th>Match</th>
+                                <th>Status</th>
+                                <th class="text-end">Schedule / Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                            <tr>
+                                <td>
+                                    <strong>{{ app.opportunity.title }}</strong><br>
+                                    <span class="text-muted small">{{ app.opportunity.company.company_name }}</span>
+                                </td>
+                                <td>
+                                    <span class="match-badge text-nowrap">
+                                        <i class="bi bi-lightning-charge-fill"></i> {{ app.match_score }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge-subtle text-nowrap {% if app.status == 'OFFERED' %}badge-subtle-teal{% elif app.status == 'INTERVIEW_SCHEDULED' %}badge-subtle-primary{% elif app.status == 'SHORTLISTED' %}badge-subtle-warning{% elif app.status == 'REJECTED' %}badge-subtle-danger{% else %}badge-subtle-neutral{% endif %}">
+                                        {{ app.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    {% if app.interview_link %}
+                                        <a href="{{ app.interview_link }}" target="_blank" class="btn btn-sm btn-danger text-nowrap">
+                                            <i class="bi bi-camera-video"></i> Join Video
+                                        </a>
+                                    {% elif app.status == 'OFFERED' %}
+                                        <span class="text-teal fw-bold small text-nowrap"><i class="bi bi-award-fill"></i> Offer Letter</span>
+                                    {% else %}
+                                        <span class="text-muted small text-nowrap">In Review</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">You haven't submitted any applications yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
